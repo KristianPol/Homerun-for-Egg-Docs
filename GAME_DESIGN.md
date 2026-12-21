@@ -32,7 +32,7 @@ There are no rebirths, no trading, no offline earnings and no equipping of anima
 
 ## 2. Hitting
 
-**One plate for everybody.** Players pass through each other, and players inside the batting area can't see each other. Moving leaves the batting area at any stage; a ball already hit still lands and pays out. A full stable refuses the at-bat.
+**One plate for everybody.** Players pass through each other, and players inside the batting area can't see each other. Moving leaves the batting area at any stage; a ball already hit still lands and pays out. Asking to bat again before then puts the player next up, and the at-bat starts as soon as that ball has paid out. A full stable refuses the at-bat.
 
 **Power bar.** The arrow travels up and down at 0.9 bar lengths per second. The best spot is the middle.
 
@@ -54,11 +54,12 @@ carry    = random, 0.9 to 1.1
 
 Players start with 10 power. Ten times the power doubles the distance: 1,000 power gives about 500 studs, 100,000 power about 2,000, and about 22 million power reaches the end of the valley.
 
-**The impact frame.** The player's own hit is held for 0.7 seconds: the camera cuts to the batter, the bat's own burst keeps flying off the ball in slow motion, the screen shakes slightly, and then the ball goes. The burst is bigger the better the hit, and a Perfect also flashes the picture. Players with reduced motion get no close-up, shake or flash.
+**The impact frame.** The player's own hit is held for 0.5 seconds with the Wooden bat and 0.1 longer with each better one, up to 1.2 seconds for Inferno and Galaxy. Celestial has the longest, 1.3 seconds, and it is never more (`impact` in `Config.Bats`): the camera cuts to the batter (from further back the better the bat, as its effects are bigger), who follows through in slow motion (`creep` in `BatPose`) while the bat's own burst flies. The ball pops a little off the bat, already the way it is going to fly, and hangs there, the screen shakes slightly, and then the ball goes. The burst is bigger the better the hit. In training, a Perfect hit gets a lighter one of 0.35 seconds: the camera leans in slightly. Only the batter and that ball are slowed: the machine keeps throwing, and the next buttons are see-through until just before they have to be hit. It is always over before the next ball can be hit, so these never overlap. Players with reduced motion get no close-up, shake or flash, and no hold in training.
 
 **The ball.**
 
 - Under 500 studs: it bounces twice, rolls and stops.
+- It leaves the bat upward but fairly flat (`peak` and `leaves` in `BallPath`): about 43 degrees for a 30-stud hit, 25 at 500 studs and 20 at 2,000. The camera follows from above, so there is more valley than sky in view.
 - 500 studs or more: it burns, slams into the ground, leaves a crater and stays there without bouncing or rolling. Fire grows with speed and is fullest near 2,000 studs.
 
 **Luck of a hit** = bat luck x (1 + distance x 0.01) x zone luck.
@@ -126,7 +127,9 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 
 **Pitching machine.** Training runs along a lane across the front of the stable. Seen from the front, the machine is at the left end, the blue pad for the batter at the right end, and the upgrade sign behind the machine by the fence. Stepping on the pad puts the player in a fixed batting position; moving leaves it. Only the owner can train there.
 
-- It throws a ball every 1.25 seconds. Each arrives at a different spot, where a ring closes on a big baseball button for 0.95 seconds. Click or tap the button when the ring closes. Gamepads press L1, because they can't point.
+- It starts with a ball every 1.25 seconds (0.8 per second). A Perfect adds 0.06 balls per second, a Good takes off 0.03 and a miss 0.12. It never gets slower than at the start, and never faster than a ball every 0.6 seconds. Stepping off starts over. The numbers are `pitchEvery`, `pitchFastest` and `pace` in `Tuning`.
+- Every ball pays the same at any pace, so top speed earns about 2.1 times as much as the starting pace.
+- Each ball arrives at a different spot, anywhere the bat can reach and a stretch further round than the last, where a ring closes on a big baseball button for 0.95 seconds. The bat meets the ball exactly at its button: the batter leans and reaches for it (`aim` in `BatPose`). Click or tap the button when the ring closes. Gamepads press L1, because they can't point.
 - What a ball pays, compared with the full rate:
 
 | Hit | Click, from the ring closing | Power | What it looks like |
@@ -137,7 +140,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 
 - The full swing is the same animation as at the plate: a new swing for a bat is made once, in `BatPose`, and chosen in `fullSwing` of `Controllers.BatMotion`. It has to meet the ball where the current one does.
 - Standing by still pays half, on purpose: AFK training stays possible.
-- Clicks more than 0.4 seconds early are ignored.
+- Balls are hit in the order they arrive, and one click counts for one ball. Clicks more than 0.4 seconds early are ignored.
 - Full rate, per half second = `(floor(1.45^(level - 1)) + level - 1) * (1 + boosts of all animals in the stable)`, rounded. A Perfect hit pays 2.5 times that; parts of a power are carried over to the next ball.
 - 20 levels. The next one costs `100 * 2.2^(level - 1)` cash, bought on the sign beside the machine.
 - The machine changes its look every 4 levels.
@@ -185,7 +188,10 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 - The plate is at the world origin. Balls fly toward -Z; the stables start at Z = 72.
 - Fire is cartoon-style: solid outlined shapes in flat colours, no smoke textures. Landings throw chunks of earth and leave a crater.
 - Animals, eggs and effects are built from parts by code (`AnimalFactory`, `EggFactory`, `Flames`).
-- Every bat has its own hit effect, shown in the impact frame and on Perfect hits in training: Wooden (a slam of wind), Maple (the same with a few red, orange and yellow maple leaves), Aluminum (metal sparks), Carbon (black shards and glowing molten coal). The other six share a plain burst until they get theirs. They are in `LOOKS` of `Controllers.HitFx`.
+- The training camera looks down from close behind the batter, so everywhere the bat can reach fills the middle of the screen, with the machine at the top (`EYE` and `TARGET` in `Controllers.Trainer`).
+- Every bat has its own hit effect, shown in the impact frame and on Perfect hits in training: Wooden (a slam of wind), Maple (the same with a few red, orange and yellow maple leaves), Aluminum (sparks showering in every direction, bouncing and crackling), Carbon (black rocks with glowing cracks, streaks of lava and glowing shockwaves; no round pieces). Candy (a pink blast with a mint-striped shockwave, lollipops, mints, wrapped sweets and sprinkles), Golden (three golden shockwaves and beams of light, with a shower of coins and gems), Crystal (a crown of shiny crystals shooting out of the ball, with icy shockwaves, beams of light, diamond-shaped flashes and gleaming shards). Inferno (a whirlwind of fire around the ball's way, yellow at the root, over cracked ground, with sparks from white hot to barely glowing), Galaxy (space bends: rippling rings, light dragged in and flung out again, a spiral of stars and a glass lens behind the ball; in training a small galaxy with planets around it), Celestial (the ball gets golden-edged wings over a star turning in a circle on the ground, with swords of light coming down). In training Wooden, Maple and Crystal are kept small. Training uses fewer pieces than the plate, and fewer still when hits come fast. They are in `LOOKS` of `Controllers.HitFx`.
+- Every hit begins with a slam in the bat's colours (`slam`): a solid blast right behind the ball, there and gone at once. In training it is smaller, and Wooden, Maple and Aluminum go without. At the plate a thick shockwave follows, slabs of ground are thrown up too, the camera is knocked back, the picture is stark black and white for a few frames, and a second blow follows as the ball leaves. Carbon, Golden, Crystal, Inferno and Celestial go without the glow around the ball and the second blow, because every one of them ends in its own way. The burst explodes faster than life and only then hangs in slow motion (`clock`).
+- A hit at the plate adds the bat's finisher, a few huge shapes scaled by how good the hit is. The better the bat, the bigger everything is and the more beats the finisher has: Wooden (a cannon shot of wind with splinters), Maple (a giant maple leaf and a whirlwind of leaves), Aluminum (two big showers of sparks with a little lightning), Carbon (cracks in the ground, black rock breaking through, then two jets of lava), Candy (a giant lollipop and ribbons, then candy canes shooting out of the ground), Golden (a giant spinning coin, then towers of coins, then two fountains of coins out of the ground, while golden sparkles keep flying off the ball), Crystal (crystals along the ball's way, then a row of huge ones behind them, then the air behind the ball shatters like a window, while crystal keeps breaking off the ball), Inferno (one huge whirlwind of fire around the ball's way, yellow at the root, waves of fire that shoot up as they run out from the batter's feet, magma horns breaking out of the ground on both sides (`HORNS`) and burning rocks crashing down, then the whirlwind bursts wide open), Galaxy (a black hole in a giant galaxy while the view itself stretches, then planets whirling by, then space ripples and bursts), Celestial (the batter grows wings and a halo under a giant star, then swords of light, then whirling feathers, then the star on the ground in a circle of rising columns of light). With those last three the edges of the hitter's own screen glow too (`vignette`). Nothing big may cross the ball's way or cover the ball: giant things stand beyond the batter, the rest to the sides. They are in `FINISHERS` of `Controllers.HitFx`.
 - Every kind of hit has its own sound, built for impact rather than realism: Perfect (a sharp bat crack with a deep thump behind it), Great (a lighter version of it), Good (punch and bat) and Weak (a thud). Training uses the same Perfect and Good. The recordings come from Roblox's library; they are kept short, with no rumble or debris after them, and the layers are set in `HITS` of `Controllers.Audio`. A player's own hits play at full volume, other players' from where they stand.
 - Every ball lands with a ground slam: a deep hit, a rock and bursting earth, louder and deeper the farther it flew. Burning balls (500 studs or more) slam hardest.
 - Eggs crack cleanly, not crunchily: one dry snap per shake, higher with every rarity, and a deeper snap with a breaking egg when they hatch.
@@ -358,5 +364,4 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - The server size is still 60 players. With stables in rows of four, a smaller number probably fits better.
 - Never tested: real purchases, saving across a rejoin, several players at once, phone layout, the pitching machine training, the bat hit effects, the longer valley.
 - The luck formula was not changed for the longer valley, so the farthest hits now give x101 luck from distance, not x21.
-- Six bats still need their own hit effect: Candy, Golden, Crystal, Inferno, Galaxy, Celestial.
-- The unit tests were run in Edit mode on 2026-12-21: 143 of 145 passed. The two in `Announce_Test` need a running game, so they still have to be run there.
+- The unit tests were run in Edit mode on 2026-12-21: 155 of 157 passed. The two in `Announce_Test` need a running game, so they still have to be run there.
