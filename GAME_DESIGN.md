@@ -2,7 +2,7 @@
 
 A Roblox simulator. Hit a baseball down a themed valley; where it stops, it turns into an egg that hatches an animal. Animals live in your stable, earn cash and make you train faster, so you hit farther and find rarer eggs.
 
-Snapshot of place version 45, 2026-12-21. The code lives only in the Roblox place, not in this repo. If this document and the place disagree, the place is right: fix the document.
+Snapshot of place version 45, 2026-12-21, plus the pitching machine training added the same day. The code lives only in the Roblox place, not in this repo. If this document and the place disagree, the place is right: fix the document.
 
 **Contents**
 
@@ -26,7 +26,7 @@ Snapshot of place version 45, 2026-12-21. The code lives only in the Roblox plac
 2. Stop the arrow as close to the middle as possible.
 3. The ball flies. Its distance decides the egg's theme and adds luck.
 4. The egg hatches where the ball stopped. The animal goes to your stable and you get cash for the hit.
-5. Train at the dummy, buy a luckier bat, make room for more animals, and hit again.
+5. Train at the pitching machine, buy a luckier bat, make room for more animals, and hit again.
 
 There are no rebirths, no trading, no offline earnings and no equipping of animals: every animal in the stable counts.
 
@@ -122,14 +122,25 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 - Pays its animals' income every second while the owner is in the game.
 - An animal sells for 60 seconds of its income, from the Stable window (button on the left) or the Sell Animals booth.
 
-**Training dummy.** It stands in front of the stable. Stepping on its pad puts the player in a fixed training position with its own animation; moving leaves it. Only the owner can train there.
+**Pitching machine.** Training runs along a lane across the front of the stable. Seen from the front, the machine is at the left end, the blue pad for the batter at the right end, and the upgrade sign behind the machine by the fence. Stepping on the pad puts the player in a fixed batting position; moving leaves it. Only the owner can train there.
 
-- A hit lands every 0.5 seconds.
-- Power per hit = `(floor(1.45^(level - 1)) + level - 1) * (1 + boosts of all animals in the stable)`, rounded.
-- 20 levels. The next one costs `100 * 2.2^(level - 1)` cash, bought on the sign beside the dummy.
-- The dummy changes its look every 4 levels.
+- It throws a ball every 1.25 seconds. Each arrives at a different spot, where a ring closes on a big baseball button for 0.95 seconds. Click or tap the button when the ring closes. Gamepads press L1, because they can't point.
+- What a ball pays, compared with the full rate:
 
-**Bonus circle.** While training, a circle pops up at a random place on the screen. Clicking it within 4 seconds doubles power for 3 to 5 seconds. The next one comes 6 to 12 seconds later. The game deliberately doesn't show how long the bonus lasts.
+| Hit | Click, from the ring closing | Power | What it looks like |
+|---|---|---|---|
+| Perfect | within 0.08 s | 100% | the bat's full swing, the ball flies far away |
+| Good | within 0.18 s | 75% | a small swing, a short hit |
+| Miss, or no click at all | anything else | 50% | the ball hits the batter's head and stars circle it |
+
+- The full swing is the same animation as at the plate: a new swing for a bat is made once, in `BatPose`, and chosen in `fullSwing` of `Controllers.BatMotion`. It has to meet the ball where the current one does.
+- Standing by still pays half, on purpose: AFK training stays possible.
+- Clicks more than 0.4 seconds early are ignored.
+- Full rate, per half second = `(floor(1.45^(level - 1)) + level - 1) * (1 + boosts of all animals in the stable)`, rounded. A Perfect hit pays 2.5 times that; parts of a power are carried over to the next ball.
+- 20 levels. The next one costs `100 * 2.2^(level - 1)` cash, bought on the sign beside the machine.
+- The machine changes its look every 4 levels.
+
+**Golden ball.** One is thrown 6 to 12 seconds after the last one, or after its bonus ended. A Perfect hit on it doubles power for 3 to 5 seconds. The game deliberately doesn't show how long the bonus lasts.
 
 ## 5. Bats and economy
 
@@ -148,7 +159,7 @@ Bats are bought with cash at the Bat Shop booth. Each looks better, is luckier a
 | Galaxy | 40,000,000 | x7.5 |
 | Celestial | 300,000,000 | x10 |
 
-**Cash comes from** hits, stable income, selling animals, rewards and Robux packs. **It is spent on** bats, dummy levels and stable levels. The 2x Money pass doubles hits and stable income, not sales or rewards.
+**Cash comes from** hits, stable income, selling animals, rewards and Robux packs. **It is spent on** bats, machine levels and stable levels. The 2x Money pass doubles hits and stable income, not sales or rewards.
 
 ## 6. Rewards and shop window
 
@@ -171,6 +182,10 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 - The plate is at the world origin. Balls fly toward -Z; the stables start at Z = 72.
 - Fire is cartoon-style: solid outlined shapes in flat colours, no smoke textures. Landings throw chunks of earth and leave a crater.
 - Animals, eggs and effects are built from parts by code (`AnimalFactory`, `EggFactory`, `Flames`).
+- Every kind of hit has its own sound, built for impact rather than realism: Perfect (a sharp bat crack with a deep thump behind it), Great (a lighter version of it), Good (punch and bat) and Weak (a thud). Training uses the same Perfect and Good. The recordings come from Roblox's library; they are kept short, with no rumble or debris after them, and the layers are set in `HITS` of `Controllers.Audio`. A player's own hits play at full volume, other players' from where they stand.
+- Every ball lands with a ground slam: a deep hit, a rock and bursting earth, louder and deeper the farther it flew. Burning balls (500 studs or more) slam hardest.
+- Eggs crack cleanly, not crunchily: one dry snap per shake, higher with every rarity, and a deeper snap with a breaking egg when they hatch.
+- No bells when the ball crosses into a new section or while an egg opens. Mythical and rarer hatches still get their fanfare.
 - Music is seven happy songs by APM Music from Roblox's own audio library, shuffled for each player (`Config.Music`). That licence covers use inside Roblox only.
 
 ## 8. Admins and name tags
@@ -259,20 +274,21 @@ After adding IDs, save and publish the place, then check each purchase window sh
 
 ## 10. How the code is organised
 
-**The server decides, clients draw.** The server works out the arrow's height, distance, egg, animal and every payment. A client only says when it stopped the arrow, and that is believed only if recent.
+**The server decides, clients draw.** The server works out the arrow's height, distance, egg, animal and every payment. A client only says when it stopped the arrow, or how far off its click on a training ball was, and that is believed only if recent.
 
 | Place in the game | Contents |
 |---|---|
 | `ReplicatedStorage.Shared.Config` | All balance numbers and content: `Tuning`, `Bats`, `Rarities`, `Zones`, `Eggs`, `Animals`, `Hud`, `Music`, `Worlds` |
-| `ReplicatedStorage.Shared.Logic` | Rules without side effects, used by both sides: `HitMath`, `PowerBar`, `BallPath`, `RarityRoll`, `Hatch`, `Training`, `Stable`, ... |
+| `ReplicatedStorage.Shared.Logic` | Rules without side effects, used by both sides: `HitMath`, `PowerBar`, `BallPath`, `RarityRoll`, `Hatch`, `Training`, `Pitching`, `Stable`, ... |
 | `ReplicatedStorage.Shared.Net` | The one place where this game's remotes are named |
-| `ReplicatedStorage.Assets` | Bat and dummy models |
+| `ReplicatedStorage.Assets` | Bat and pitching machine models |
 | `ServerScriptService.Logic` | Server-only rules: `AtBat`, `ProfileData`, `ProfileSessions`, `Shop`, `Rewards`, `Admin`, ... |
 | `ServerScriptService.Services` | Connect the rules to players; started in order by `ServerScriptService.Main` |
 | `StarterPlayer.StarterPlayerScripts.Controllers` | Everything the player sees and hears; started in order by `Main` beside it |
 | `StarterGui`, `ReplicatedStorage.OverheadTags`, `ReplicatedStorage.UIverseDonate` | UIverse kits, adapted |
 | `ServerStorage.UnitTest.Cases` | Unit tests, one module per subject |
 | `ServerStorage.ImportedKits` | The kits as they were imported, for reference |
+| `ServerStorage.RetiredDummies` | The old training dummies, no longer used |
 
 **Common changes**
 
@@ -284,6 +300,8 @@ After adding IDs, save and publish the place, then check each purchase window sh
 | Add a remote | Its name in `Net`; check every value and rate-limit it on the server |
 | Add a service or controller | A module with `start()`, and its name in that side's `Main`. Services using `Profile` callbacks come before `Profile` |
 | Add something to the save | A default in `ProfileData.new()`. Raise `VERSION` and convert old saves only if existing data changes shape |
+
+**Old names.** The save and the shop still call the pitching machine's level `dummy`, so existing progress carries over.
 
 **Saving.** `Profiles_v1` holds each player's record, locked to one server, autosaved about every minute and on leaving. A record that can't be read is never overwritten: the player is asked to rejoin. Purchases are stored with their receipt before they are confirmed, so none is paid out twice. Other stores: `TopDonators_v1`, `OverheadTagRoles_v1`, `OverheadTagCustom_v1`.
 
@@ -308,8 +326,10 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 |---|---|
 | Several plates | One shared plate, players hidden from each other |
 | Equipping animals | Every animal in the stable counts |
-| An upgrade shop | Dummy, stable and bats are upgraded separately |
-| Training while walking around | A fixed position at the dummy |
+| An upgrade shop | Pitching machine, stable and bats are upgraded separately |
+| Training while walking around | A fixed position at the pitching machine |
+| A dummy that trains by itself | Timing hits on thrown balls; standing by pays half |
+| A 2x circle popping up while training | A golden ball |
 | Distance and luck flags or arches along the valley | Shown on screen as the ball flies |
 | A hatching panel on the side | The egg shakes and the odds climb above it |
 | Showing how long 2x power lasts | Not shown |
@@ -321,5 +341,5 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 
 - The two group IDs in section 9 (monetization IDs and prices are set).
 - The server size is still 60 players. With stables in rows of four, a smaller number probably fits better.
-- Never tested: real purchases, saving across a rejoin, several players at once, phone layout.
-- The unit tests have been updated with recent changes but not run since.
+- Never tested: real purchases, saving across a rejoin, several players at once, phone layout, the pitching machine training.
+- The unit tests were run in Edit mode on 2026-12-21: 142 of 144 passed. The two in `Announce_Test` need a running game, so they still have to be run there.
