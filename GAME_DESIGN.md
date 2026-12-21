@@ -43,7 +43,7 @@ There are no rebirths, no trading, no offline earnings and no equipping of anima
 | Good | up to 6 sweet spots | x1 |
 | Weak | anything else | x1 |
 
-**Distance**, clamped to 5 to 2,000 studs:
+**Distance**, clamped to 5 to 10,000 studs:
 
 ```
 miss     = distance from the middle / 0.5        (0 to 1)
@@ -52,7 +52,9 @@ distance = 126.5 * (power / 10)^0.3 * strength * carry
 carry    = random, 0.9 to 1.1
 ```
 
-Players start with 10 power. Ten times the power doubles the distance: 1,000 power gives about 500 studs, and about 100,000 power reaches the end of the valley.
+Players start with 10 power. Ten times the power doubles the distance: 1,000 power gives about 500 studs, 100,000 power about 2,000, and about 22 million power reaches the end of the valley.
+
+**The impact frame.** The player's own hit is held for 0.7 seconds: the camera cuts to the batter, the bat's own burst keeps flying off the ball in slow motion, the screen shakes slightly, and then the ball goes. The burst is bigger the better the hit, and a Perfect also flashes the picture. Players with reduced motion get no close-up, shake or flash.
 
 **The ball.**
 
@@ -65,7 +67,7 @@ Players start with 10 power. Ten times the power doubles the distance: 1,000 pow
 
 ## 3. Valley, eggs and animals
 
-The valley is 2,000 studs long: ten sections of 200 studs each, in this order.
+The valley is 10,000 studs long: ten sections of 1,000 studs each, in this order.
 
 Farm, Forest, Jungle, Savanna, Desert, Ocean, Candy Land, Volcano, North Pole, Outer Space.
 
@@ -178,10 +180,12 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 ## 7. Look, sound and map
 
 - Colourful, vibrant and Christmas-themed: snow, lights and pines around the home square. Every valley section has its own theme and ground, so sections are easy to tell apart.
+- Each section's 200 studs of hills and scenery are repeated five times, every second one turned around (`Decor.Farm`, `Farm2` to `Farm5`, and so on). `Controllers.Scenery` puts away what is more than about 2,000 studs from the camera. After changing a section's first stretch, its copies have to be made again.
 - Fog hides the end of the valley. The current section's name is at the top of the screen, and distance is shown while the ball flies.
 - The plate is at the world origin. Balls fly toward -Z; the stables start at Z = 72.
 - Fire is cartoon-style: solid outlined shapes in flat colours, no smoke textures. Landings throw chunks of earth and leave a crater.
 - Animals, eggs and effects are built from parts by code (`AnimalFactory`, `EggFactory`, `Flames`).
+- Every bat has its own hit effect, shown in the impact frame and on Perfect hits in training: Wooden (a slam of wind), Maple (the same with a few red, orange and yellow maple leaves), Aluminum (metal sparks), Carbon (black shards and glowing molten coal). The other six share a plain burst until they get theirs. They are in `LOOKS` of `Controllers.HitFx`.
 - Every kind of hit has its own sound, built for impact rather than realism: Perfect (a sharp bat crack with a deep thump behind it), Great (a lighter version of it), Good (punch and bat) and Weak (a thud). Training uses the same Perfect and Good. The recordings come from Roblox's library; they are kept short, with no rumble or debris after them, and the layers are set in `HITS` of `Controllers.Audio`. A player's own hits play at full volume, other players' from where they stand.
 - Every ball lands with a ground slam: a deep hit, a rock and bursting earth, louder and deeper the farther it flew. Burning balls (500 studs or more) slam hardest.
 - Eggs crack cleanly, not crunchily: one dry snap per shake, higher with every rarity, and a deeper snap with a breaking egg when they hatch.
@@ -298,6 +302,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 | Add animals | A line of exactly three names (60%, 30% and 10% class) under a rarity in `Config.Animals`, and their looks in `AnimalFactory` |
 | Add a bonus to luck, money or power | `Stats.register(...)` from a service |
 | Add a remote | Its name in `Net`; check every value and rate-limit it on the server |
+| Give a bat its own hit effect | A function under its ID in `LOOKS` of `Controllers.HitFx` |
 | Add a service or controller | A module with `start()`, and its name in that side's `Main`. Services using `Profile` callbacks come before `Profile` |
 | Add something to the save | A default in `ProfileData.new()`. Raise `VERSION` and convert old saves only if existing data changes shape |
 
@@ -341,5 +346,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 
 - The two group IDs in section 9 (monetization IDs and prices are set).
 - The server size is still 60 players. With stables in rows of four, a smaller number probably fits better.
-- Never tested: real purchases, saving across a rejoin, several players at once, phone layout, the pitching machine training.
-- The unit tests were run in Edit mode on 2026-12-21: 142 of 144 passed. The two in `Announce_Test` need a running game, so they still have to be run there.
+- Never tested: real purchases, saving across a rejoin, several players at once, phone layout, the pitching machine training, the bat hit effects, the longer valley.
+- The luck formula was not changed for the longer valley, so the farthest hits now give x101 luck from distance, not x21.
+- Six bats still need their own hit effect: Candy, Golden, Crystal, Inferno, Galaxy, Celestial.
+- The unit tests were run in Edit mode on 2026-12-21: 143 of 145 passed. The two in `Announce_Test` need a running game, so they still have to be run there.
