@@ -185,7 +185,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 
 ## 9. IDs that must be added
 
-Everything here is still `0`, meaning "not set up". Paths are in the Roblox place. When an ID is added, write it in the last column too.
+Any entry left at `0` means "not set up". Paths are in the Roblox place. The game pass and all developer products below have been created on sale with custom 512x512 icons (source PNGs in `icons/`) and wired in; the two group ID fields are still `0`.
 
 Products and passes must be created in this experience: [Creator Dashboard](https://create.roblox.com/dashboard/creations) > Homerun for Egg > Monetization. IDs from another game won't work.
 
@@ -212,27 +212,27 @@ Before setting the second one: the group's Admin role is rank 254, and `TagConfi
 
 In `ReplicatedStorage.Shared.Config.Hud`, `Products.<key>.Id`.
 
-| Key | Gives | Placeholder price | ID |
+| Key | Gives | Price | ID |
 |---|---|---|---|
-| `x2Money` | 2x cash from hits and stable income, forever | 199 | |
+| `x2Money` | 2x cash from hits and stable income, forever | 199 | `2130546346` |
 
 ### Developer products, shop: 9
 
 Same file and field as the game pass.
 
-| Key | Gives | Placeholder price | ID |
+| Key | Gives | Price | ID |
 |---|---|---|---|
-| `Spins1` | 1 spin | 19 | |
-| `Spins3` | 3 spins | 179 | |
-| `Spins10` | 10 spins | 879 | |
-| `Spins50` | 50 spins | 1,279 | |
-| `Cash24K` | 24,000 cash | 199 | |
-| `Cash200K` | 200,000 cash | 199 | |
-| `Cash800K` | 800,000 cash | 199 | |
-| `Cash4M` | 4,000,000 cash | 199 | |
-| `Cash8M` | 8,000,000 cash | 199 | |
+| `Spins1` | 1 spin | 19 | `3749451420` |
+| `Spins3` | 3 spins | 49 | `3749451425` |
+| `Spins10` | 10 spins | 149 | `3749451432` |
+| `Spins50` | 50 spins | 499 | `3749451478` |
+| `Cash24K` | 24,000 cash | 29 | `3749451486` |
+| `Cash200K` | 200,000 cash | 149 | `3749451490` |
+| `Cash800K` | 800,000 cash | 399 | `3749451528` |
+| `Cash4M` | 4,000,000 cash | 1,199 | `3749451532` |
+| `Cash8M` | 8,000,000 cash | 1,999 | `3749451536` |
 
-**Decide the prices first.** The placeholders came with the kit and don't add up: all five cash packs cost the same, and 3 or 10 spins cost more than buying them one at a time. The real price is the one set in the Creator Dashboard; `Price` is only shown until that loads.
+The real price is the one set in the Creator Dashboard; `Price` in `Config.Hud` matches it and is shown until Roblox's product info loads (and on the right-side offer buttons).
 
 ### Developer products, donations: 8
 
@@ -240,14 +240,14 @@ In `ReplicatedStorage.UIverseDonate.Config`, `Tiers[n].ProductId`. The product's
 
 | Tier | Robux | ID |
 |---|---|---|
-| E | 5 | |
-| D | 10 | |
-| C | 15 | |
-| B | 50 | |
-| A | 100 | |
-| S | 500 | |
-| SS | 1,000 | |
-| SSS | 10,000 | |
+| E | 5 | `3749451598` |
+| D | 10 | `3749451601` |
+| C | 15 | `3749451604` |
+| B | 50 | `3749451661` |
+| A | 100 | `3749451665` |
+| S | 500 | `3749451670` |
+| SS | 1,000 | `3749451728` |
+| SSS | 10,000 | `3749451733` |
 
 ### While an ID is 0
 
@@ -319,7 +319,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 
 ## 13. Open points
 
-- All IDs and the prices in section 9.
+- The two group IDs in section 9 (monetization IDs and prices are set).
 - The server size is still 60 players. With stables in rows of four, a smaller number probably fits better.
 - Never tested: real purchases, saving across a rejoin, several players at once, phone layout.
 - The unit tests have been updated with recent changes but not run since.
