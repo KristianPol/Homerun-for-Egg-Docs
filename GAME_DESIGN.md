@@ -34,7 +34,7 @@ There are no rebirths, no trading, no offline earnings and no equipping of anima
 
 **One plate for everybody.** Players pass through each other, and players inside the batting area can't see each other. Moving leaves the batting area at any stage; a ball already hit still lands and pays out. Asking to bat again before then puts the player next up, and the at-bat starts as soon as that ball has paid out. A full stable refuses the at-bat.
 
-**Power bar.** The arrow travels up and down at 0.9 bar lengths per second. The best spot is the middle.
+**Power bar.** The arrow travels up and down at 0.9 bar lengths per second. The best spot is the middle. If nobody stops it for two turns (up and back down twice, about 4.4 seconds), the bat swings by itself with the arrow at the bottom, in the red: a Weak hit.
 
 | Zone | Distance from the middle | Luck |
 |---|---|---|
@@ -62,7 +62,7 @@ Players start with 10 power. Ten times the power doubles the distance: 1,000 pow
 - It leaves the bat upward but fairly flat (`peak` and `leaves` in `BallPath`): about 43 degrees for a 30-stud hit, 25 at 500 studs and 20 at 2,000. The camera follows from above, so there is more valley than sky in view.
 - 500 studs or more: it burns, slams into the ground, leaves a crater and stays there without bouncing or rolling. Fire grows with speed and is fullest near 2,000 studs.
 
-**Luck of a hit** = bat luck x (1 + distance x 0.01) x zone luck.
+**Luck of a hit** = bat luck x (1 + distance x 0.002) x zone luck.
 
 **Cash of a hit** = distance / 10 x income of the egg's rarity x money multiplier, at least 1.
 
@@ -140,6 +140,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 
 - The full swing is the same animation as at the plate: a new swing for a bat is made once, in `BatPose`, and chosen in `fullSwing` of `Controllers.BatMotion`. It has to meet the ball where the current one does.
 - Standing by still pays half, on purpose: AFK training stays possible.
+- Roblox disconnects players after 20 idle minutes, and a game can't stop that. So after 17.5 idle minutes (`afkMove` in `Tuning`) the player is told and moved to another server of the game, where the idle time starts over. Their save goes with them, and if they were training they are put back on their own pad and train on. It retries until it works; if public servers keep refusing, they get a new server of their own, and players in a private server go back to it. Each move counts as a new visit, so playtime rewards start over, and admin luck is lost. `Services.Afk` and `Controllers.Afk`; `/afk` in Studio moves the player at once.
 - Balls are hit in the order they arrive, and one click counts for one ball. Clicks more than 0.4 seconds early are ignored.
 - Full rate, per half second = `(floor(1.45^(level - 1)) + level - 1) * (1 + boosts of all animals in the stable)`, rounded. A Perfect hit pays 2.5 times that; parts of a power are carried over to the next ball.
 - 20 levels. The next one costs `100 * 2.2^(level - 1)` cash, bought on the sign beside the machine.
@@ -174,19 +175,21 @@ The HUD windows come from the UIverse kits, connected to this game's own server 
 - **Playtime**, counted per visit: 5 min 1K, 15 min 5K, 30 min 1 spin, 60 min 25K, 90 min 2 spins, 120 min 100K, 180 min 500K.
 - **Lucky wheel:** 100 cash 30%, 1K 30%, 10K 24%, 100K 12%, 150K 4%. New players start with 1 spin, and everyone gets a free one every 30 minutes. The wheel picture and the odds shown in the shop must match `Config.Hud.Wheel`.
 - **Codes:** one use per player. They are kept only on the server, in `CODES` at the top of `Services.Rewards`. Never copy them into this repo or a shared module.
-- **Group reward:** 10K cash and 3 spins, once. Closed until the group ID is set (section 9).
+- **Group reward:** 10K cash and 3 spins, once, for members of Eggsplosions Group. Players who aren't in it get Roblox's join prompt and the reward right after joining; a join request that has to be accepted gets a message to come back later. The server checks membership itself.
 - **Top Donators board:** Robux donations in eight tiers, ranked E to SSS.
-- **Settings:** Music and SFX sliders.
+- **Settings:** Music and SFX sliders, each with its own mute button. They last until the player leaves the game.
 
 Robux cash and spins lead to chance-based rewards, so players whose region restricts paid random items can't buy them. Keep that check.
 
 ## 7. Look, sound and map
 
+- Every message to players uses one banner at the top of the screen, in front of all windows: red when something is refused, green when it worked. Client code calls `Ui.toast(text, bad)`; the kits fire `MainHUD.ShowToast`.
+- Spending cash makes no sound of its own; only gains do.
 - Colourful, vibrant and Christmas-themed: snow, lights and pines around the home square. Every valley section has its own theme and ground, so sections are easy to tell apart.
 - Each section's 200 studs of hills and scenery are repeated five times, every second one turned around (`Decor.Farm`, `Farm2` to `Farm5`, and so on). `Controllers.Scenery` puts away what is more than about 2,000 studs from the camera. After changing a section's first stretch, its copies have to be made again.
-- Fog hides the end of the valley. The current section's name is at the top of the screen, and distance is shown while the ball flies.
+- Fog hides the end of the valley. The current section's name is at the top of the screen (hidden while a window is open), and distance is shown while the ball flies.
 - The plate is at the world origin. Balls fly toward -Z; the stables start at Z = 72.
-- Fire is cartoon-style: solid outlined shapes in flat colours, no smoke textures. Landings throw chunks of earth and leave a crater.
+- Fire is cartoon-style: solid outlined shapes in flat colours, no smoke textures. Landings throw chunks of earth and leave a crater, which goes when that player hits their next ball, or after 25 seconds.
 - Animals, eggs and effects are built from parts by code (`AnimalFactory`, `EggFactory`, `Flames`).
 - The training camera looks down from close behind the batter, so everywhere the bat can reach fills the middle of the screen, with the machine at the top (`EYE` and `TARGET` in `Controllers.Trainer`).
 - Every bat has its own hit effect, shown in the impact frame and on Perfect hits in training: Wooden (a slam of wind), Maple (the same with a few red, orange and yellow maple leaves), Aluminum (sparks showering in every direction, bouncing and crackling), Carbon (black rocks with glowing cracks, streaks of lava and glowing shockwaves; no round pieces). Candy (a pink blast with a mint-striped shockwave, lollipops, mints, wrapped sweets and sprinkles), Golden (three golden shockwaves and beams of light, with a shower of coins and gems), Crystal (a crown of shiny crystals shooting out of the ball, with icy shockwaves, beams of light, diamond-shaped flashes and gleaming shards). Inferno (a whirlwind of fire around the ball's way, yellow at the root, over cracked ground, with sparks from white hot to barely glowing), Galaxy (space bends: rippling rings, light dragged in and flung out again, a spiral of stars and a glass lens behind the ball; in training a small galaxy with planets around it), Celestial (the ball gets golden-edged wings over a star turning in a circle on the ground, with swords of light coming down). In training Wooden, Maple and Crystal are kept small. Training uses fewer pieces than the plate, and fewer still when hits come fast. They are in `LOOKS` of `Controllers.HitFx`.
@@ -210,7 +213,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 
 ## 9. IDs that must be added
 
-Any entry left at `0` means "not set up". Paths are in the Roblox place. The game pass and all developer products below have been created on sale with custom 512x512 icons (source PNGs in `icons/`) and wired in; the two group ID fields are still `0`.
+Any entry left at `0` means "not set up". Paths are in the Roblox place. The game pass and all developer products below have been created on sale with custom 512x512 icons (source PNGs in `icons/`) and wired in; the group reward's group ID is set; the name tags' one is still `0`.
 
 Products and passes must be created in this experience: [Creator Dashboard](https://create.roblox.com/dashboard/creations) > Homerun for Egg > Monetization. IDs from another game won't work.
 
@@ -228,7 +231,7 @@ Both take the group ID above.
 
 | Where | Field | What it switches on | Added? |
 |---|---|---|---|
-| `ReplicatedStorage.Shared.Config.Hud` | `GroupId` | the group reward | no |
+| `ReplicatedStorage.Shared.Config.Hud` | `GroupId` | the group reward | yes |
 | `ReplicatedStorage.OverheadTags.TagConfig` | `Config.GroupId` | automatic name tags by group rank | no |
 
 Before setting the second one: the group's Admin role is rank 254, and `TagConfig` gives rank 254 the **Developer** tag. To show **Admin** instead, raise Developer's `MinRank` to 255 (Owner, listed first, still wins at 255). `UserIds` in the same file gives a tag to specific people, for example YouTubers.
@@ -355,13 +358,14 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 | A hatching panel on the side | The egg shakes and the odds climb above it |
 | Showing how long 2x power lasts | Not shown |
 | Distance fixed by power | Timing and a random carry matter too |
+| Skipping animations with a click | The wind-up, flight and hatch always play in full |
 | Fire on every hit | Only from 500 studs |
 | Burning balls that roll on | They stop dead in a crater |
 
 ## 13. Open points
 
-- The two group IDs in section 9 (monetization IDs and prices are set).
+- The name tags' group ID in section 9.
 - The server size is still 60 players. With stables in rows of four, a smaller number probably fits better.
-- Never tested: real purchases, saving across a rejoin, several players at once, phone layout, the pitching machine training, the bat hit effects, the longer valley.
-- The luck formula was not changed for the longer valley, so the farthest hits now give x101 luck from distance, not x21.
+- Never tested: real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley.
+- Luck from distance was cut to a fifth on 2026-12-21, so the farthest hits give x21, the same as before the valley was made longer. How it plays is not tested yet.
 - The unit tests were run in Edit mode on 2026-12-21: 155 of 157 passed. The two in `Announce_Test` need a running game, so they still have to be run there.
