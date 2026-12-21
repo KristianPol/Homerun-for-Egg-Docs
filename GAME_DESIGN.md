@@ -276,6 +276,16 @@ In `ReplicatedStorage.UIverseDonate.Config`, `Tiers[n].ProductId`. The product's
 
 After adding IDs, save and publish the place, then check each purchase window shows the right item and price.
 
+### Icons & thumbnails (`branding/`)
+
+| File | Role | Size |
+|---|---|---|
+| `branding/logo_christmas.png` | Christmas game/group icon (Santa-hat Bacon Hair + candy-cane bat + rainbow `?` egg) | `1024×1024` |
+| `branding/logo_normal.png` | Normal game icon (Bacon Hair + golden bat + rainbow `?` egg) | `1024×1024` |
+| `branding/thumbnail_3_crater_mystery.png` | Thumbnail 1 (top-down Volcano crater + obsidian-black mystery `?` egg + `1 in ???`) | `1920×1080` |
+| `branding/thumbnail_2_evolution.png` | Thumbnail 2 (`100m → 2,000m!` split-screen evolution + `$5,000,000/s!`) | `1920×1080` |
+| `branding/thumbnail_1_valley.png` | Thumbnail 3 (real 3D mid-swing Bacon Hair on BatterBox down the valley) | `1920×1080` |
+
 ## 10. How the code is organised
 
 **The server decides, clients draw.** The server works out the arrow's height, distance, egg, animal and every payment. A client only says when it stopped the arrow, or how far off its click on a training ball was, and that is believed only if recent.
