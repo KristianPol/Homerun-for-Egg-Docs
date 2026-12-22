@@ -314,20 +314,20 @@ All bats are built from the same named parts. `BatSkins.dress` recolours those a
 
 Everyone sees the ball a player hits; balls in training stay plain. Decorations each have a place of their own on the stable, so all of them show at once (`Shared.Decor` builds them; nothing collides). A title is a line above the name tag. Titles are fixed texts, never typed by players. Ten more titles come from the animal book, one for every full page.
 
-**Stable skins** (kind `Stable` in `Config.Looks`) change the building, the fence and the ground colours of the player's stable, and nothing else. Everyone sees them. All ten are in the STABLES tab of the Inventory, with their price or pass tier; that is also where they are bought and changed. A new one is used straight away, and the plain Little Barn can always be put back.
+**Stable skins** (kind `Stable` in `Config.Looks`) change the building, the fence and the ground colours of the player's stable, and nothing else. Everyone sees them. Three are sold only for Robux, in the STABLES part of the Shop; the other seven are in the season pass, mostly in the paid lane. The STABLES tab of the Inventory shows the ones the player owns and is where they are changed. A new one is used straight away, and the plain Little Barn can always be put back.
 
 | Stable | From |
 |---|---|
-| Grand Barn | $250K |
-| Log Lodge | $25M |
-| Circus Tent | $1B |
-| Pirate Ship | $25B |
-| Space Base | $500B |
-| Dragon's Lair | $5T |
-| Gingerbread House | season pass, free 14 |
+| Pirate Ship | Robux, 299 |
+| Space Base | Robux, 399 |
+| Dragon's Lair | Robux, 499 |
+| Log Lodge | season pass, free 7 |
+| Gingerbread House | season pass, free 21 |
+| Grand Barn | season pass, paid 2 |
 | Santa's Workshop | season pass, paid 8 |
-| Snow Globe | season pass, paid 17 |
-| Ice Palace | season pass, paid 23 |
+| Circus Tent | season pass, paid 13 |
+| Snow Globe | season pass, paid 19 |
+| Ice Palace | season pass, paid 26 |
 
 Each skin is a model in `Assets.Stables`, built in the stable's own space (`StableMap`). `ServerStorage.StableTemplate` holds only what works: ground, training lane, signs. `Shared.StableSkins` swaps the rest, and moves the Big Christmas Tree to where it fits each roof (the model's `Tree` and `TreeScale` attributes). The Little Barn and the Grand Barn take the colours of their place in the lobby.
 
@@ -361,7 +361,7 @@ The HUD windows come from the UIverse kits, connected to this game's own server 
 - **Donation shows,** seen by the whole server and bigger with the amount: every donation drops a crate by parachute with the donor's picture, 500 Robux adds a blimp and confetti, 1,000 a rocket and fireworks, 10,000 a falling meteor.
 - **Settings:** Music and SFX sliders, each with its own mute button. They last until the player leaves the game.
 
-Robux cash and spins lead to chance-based rewards, so players whose region restricts paid random items can't buy them. That includes the season pass and its tiers, which hold cash and luck. Bat skins are always the same item, so everyone can buy them. Keep that check.
+Robux cash and spins lead to chance-based rewards, so players whose region restricts paid random items can't buy them. That includes the season pass and its tiers, which hold cash and luck. Bat skins and stables are always the same item, so everyone can buy them. Keep that check.
 
 ## 7. Look, sound and map
 
@@ -480,6 +480,9 @@ Same file and field as the game pass.
 | `PassTier5` | 5 tiers of the current season's pass | 199 | `3750007963` |
 | `SkinReindeer` | the Reindeer bat skin | 149 | `3749979571` |
 | `SkinSanta` | the Santa bat skin | 249 | `3749979576` |
+| `StablePirate` | the Pirate Ship stable | 299 | not made yet: the ID is 0, so it is only shown in Studio |
+| `StableSpace` | the Space Base stable | 399 | not made yet: the ID is 0, so it is only shown in Studio |
+| `StableDragon` | the Dragon's Lair stable | 499 | not made yet: the ID is 0, so it is only shown in Studio |
 
 The real price is the one set in the Creator Dashboard; `Price` in `Config.Hud` matches it and is shown until Roblox's product info loads (and on the right-side offer buttons).
 
@@ -544,7 +547,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 | Add animals | A line of exactly three names (60%, 30% and 10% class) under a rarity in `Config.Animals`, and their looks in `AnimalFactory`; from Mythical up, a body for each in that tier's module of `AnimalBodies` instead |
 | Add a bonus to luck, money or power | `Stats.register(...)` from a service |
 | Add a bat skin | An entry in `Config.Skins`; for Robux also a product in `Config.Hud`, for the pass also a tier in `Config.Season` |
-| Add a stable skin | A model in `Assets.Stables` in stable space, with the attributes of the others, and an entry with the same ID in `Config.Looks`: `Cash` with a price, or a tier in `Config.Season`. `StableSkins_Test` checks that it stays on its plot and leaves the gate open |
+| Add a stable skin | A model in `Assets.Stables` in stable space, with the attributes of the others, and an entry with the same ID in `Config.Looks`: `Robux` with a product in `Config.Hud` and a card in `MainHUD.ShopMenu` (`Controllers.StableShop` draws its picture), or a tier in `Config.Season`. `StableSkins_Test` checks that it stays on its plot and leaves the gate open |
 | Add a remote | Its name in `Net`; check every value and rate-limit it on the server |
 | Make sections harder or pay more | `HARDER` and `PAYS` in `Config.Zones` |
 | Change how long areas take | `Config.Reach`, and the prices in `Config.Bats`, `Logic.Training` and `Logic.Stable` with it |
