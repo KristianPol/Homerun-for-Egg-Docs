@@ -232,7 +232,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 - Pays its animals' income every second while the owner is in the game.
 - An animal sells for 60 seconds of its income, from the Inventory or the Sell Animals booth.
 - The animals roam the stable, and everyone can see everyone's.
-- **Inventory** (button on the left, B, or Y on a gamepad): everything the player owns, in four tabs that work the same way: a grid, the chosen thing beside it, and a green tick on what is in use. PETS has every animal with its income and training boost, strongest first, choosing the companion, EQUIP BEST, selling (the next animal in line is chosen after it, `Logic.Choice`), more room, and two shortcuts, MY STABLE and GO HIT!, that take the player there at once. BAT has the bat in hand with its dice, above its skins. Its skins, BALLS and TITLES show only what the player owns, to wear or take off.
+- **Inventory** (button on the left, B, or Y on a gamepad): everything the player owns, in five tabs that work the same way: a grid, the chosen thing beside it, and a green tick on what is in use. PETS has every animal with its income and training boost, strongest first, choosing the companion, EQUIP BEST, selling (the next animal in line is chosen after it, `Logic.Choice`), more room, and two shortcuts, MY STABLE and GO HIT!, that take the player there at once. BAT has the bat in hand with its dice, above its skins. Its skins, BALLS and TITLES show only what the player owns, to wear or take off.
 - **Sell Animals booth:** equal animals share a row, and one button sells all ordinary ones: Common and Uncommon animals of Normal size without a mutation.
 - Selling anything else asks SURE? first, in both places.
 
@@ -313,6 +313,23 @@ All bats are built from the same named parts. `BatSkins.dress` recolours those a
 | Santa's Slugger | title | paid 28 |
 
 Everyone sees the ball a player hits; balls in training stay plain. Decorations each have a place of their own on the stable, so all of them show at once (`Shared.Decor` builds them; nothing collides). A title is a line above the name tag. Titles are fixed texts, never typed by players. Ten more titles come from the animal book, one for every full page.
+
+**Stable skins** (kind `Stable` in `Config.Looks`) change the building, the fence and the ground colours of the player's stable, and nothing else. Everyone sees them. All ten are in the STABLES tab of the Inventory, with their price or pass tier; that is also where they are bought and changed. A new one is used straight away, and the plain Little Barn can always be put back.
+
+| Stable | From |
+|---|---|
+| Grand Barn | $250K |
+| Log Lodge | $25M |
+| Circus Tent | $1B |
+| Pirate Ship | $25B |
+| Space Base | $500B |
+| Dragon's Lair | $5T |
+| Gingerbread House | season pass, free 14 |
+| Santa's Workshop | season pass, paid 8 |
+| Snow Globe | season pass, paid 17 |
+| Ice Palace | season pass, paid 23 |
+
+Each skin is a model in `Assets.Stables`, built in the stable's own space (`StableMap`). `ServerStorage.StableTemplate` holds only what works: ground, training lane, signs. `Shared.StableSkins` swaps the rest, and moves the Big Christmas Tree to where it fits each roof (the model's `Tree` and `TreeScale` attributes). The Little Barn and the Grand Barn take the colours of their place in the lobby.
 
 ## 6. Rewards and shop window
 
@@ -398,7 +415,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 - **GIVE:** for one player or everyone: give cash, set power, luck times up to 1Qa until they leave, give an animal, choose the next egg. Amounts can be typed as `5000`, `2.5m`, `3 Svqt`, `1e256` or `10^256`. An animal's section can be chosen, because it sets what the animal earns; it starts at the farthest one it lives in. For one player: choose the exact pet or the dice of the next hit, and give every boost for 5 minutes.
 - **PLAYER:** go to, bring, kick, ban for 1 day, 7 days or forever. Unban works by username.
 - Admins can't kick or ban each other.
-- **TEST,** for trying out features on one player at a time, in Studio and in the live game: hold or own any bat, wear or own any skin, own every ball, title and decoration, set the level of the pitching machine or the stable, fill the stable, add season points, open the paid lane, start one's own pass over, 10 spins, make the daily and playtime rewards ready, fill a page of the Index, pretend 8 hours away, move to another server like an idle player, and see the question whether to start over. What it gives is real and is saved.
+- **TEST,** for trying out features on one player at a time, in Studio and in the live game: hold or own any bat, wear or own any skin, own every ball, title, decoration and stable skin, set the level of the pitching machine or the stable, fill the stable, add season points, open the paid lane, start one's own pass over, 10 spins, make the daily and playtime rewards ready, fill a page of the Index, pretend 8 hours away, move to another server like an idle player, and see the question whether to start over. What it gives is real and is saved.
 - **SERVER:** start any event for a minute, or bring the server goal to its last hit. Donation shows can be played here in Studio only, so real players never see a donation nobody made.
 - An admin can only reset their own season pass, because a reset takes away a paid lane, and only ask themselves whether to start over.
 - What the panel may ask for is in `Logic.Admin`; a new test tool needs a check there, an action in `Services.Admin` and a button in `Controllers.AdminPanel`.
@@ -527,6 +544,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 | Add animals | A line of exactly three names (60%, 30% and 10% class) under a rarity in `Config.Animals`, and their looks in `AnimalFactory`; from Mythical up, a body for each in that tier's module of `AnimalBodies` instead |
 | Add a bonus to luck, money or power | `Stats.register(...)` from a service |
 | Add a bat skin | An entry in `Config.Skins`; for Robux also a product in `Config.Hud`, for the pass also a tier in `Config.Season` |
+| Add a stable skin | A model in `Assets.Stables` in stable space, with the attributes of the others, and an entry with the same ID in `Config.Looks`: `Cash` with a price, or a tier in `Config.Season`. `StableSkins_Test` checks that it stays on its plot and leaves the gate open |
 | Add a remote | Its name in `Net`; check every value and rate-limit it on the server |
 | Make sections harder or pay more | `HARDER` and `PAYS` in `Config.Zones` |
 | Change how long areas take | `Config.Reach`, and the prices in `Config.Bats`, `Logic.Training` and `Logic.Stable` with it |
@@ -541,7 +559,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 
 Studio sessions don't save player progress, unless `ServerStorage` has the attribute `UseLiveSaves = true`, which writes to real players' records.
 
-**Studio chat commands:** `/power 500`, `/cash 5000` (or `1e256`), `/luck 50`, `/egg SpaceSecret`, `/animal Lion Giant Gold`, `/fill`, `/afk`, `/points 50`, `/skin Santa`, `/season pass` (the paid lane for free), `/season reset`, `/restart` (shows the window that offers to start over).
+**Studio chat commands:** `/power 500`, `/cash 5000` (or `1e256`), `/luck 50`, `/egg SpaceSecret`, `/animal Lion Giant Gold`, `/fill`, `/afk`, `/points 50`, `/skin Santa`, `/stable StableIce` (or `None`), `/season pass` (the paid lane for free), `/season reset`, `/restart` (shows the window that offers to start over).
 
 ## 11. Rules for working on the game
 
@@ -577,7 +595,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 ## 13. Open points
 
 - The name tags' group ID in section 9.
-- Never tested: the season pass with its boosts and bought tiers, bat skins, balls, titles and stable decorations in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
+- Never tested: the season pass with its boosts and bought tiers, bat skins, balls, titles, stable decorations and stable skins in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
 - **Pace.** The times in section 2 are simulated, not played. The Moon has 5 hours of distance but no areas or bats of its own yet, and what comes after it isn't decided.
 - **Cash packs.** They give fixed amounts (24K to 8M) that were chosen for the old prices. 8M now buys the first five bats and nothing later.
 - Never tested in a running game: everything in section 14.
