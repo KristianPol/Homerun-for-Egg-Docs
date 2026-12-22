@@ -123,7 +123,7 @@ Eleven sixes, with the Celestial Bat, give x362,797,056. The numbers are meant t
 
 - Under 500 studs: it bounces twice, rolls and stops.
 - It leaves the bat upward but fairly flat (`peak` and `leaves` in `BallPath`): about 43 degrees for a 30-stud hit, 25 at 500 studs and 20 at 2,000.
-- 500 studs or more: it burns, slams into the ground, leaves a crater and stays there without bouncing or rolling. Fire grows with speed and is fullest near 2,000 studs.
+- 500 studs or more: it burns, slams into the ground, leaves a crater and stays there without bouncing or rolling. Fire grows with speed and is fullest near 2,000 studs. Craters never overlap: a new one fills in any older one it would touch.
 - The colour of the fire comes from the player's own power, not the distance. Below 1,000 power nothing burns.
 
 | Power from | Fire |
