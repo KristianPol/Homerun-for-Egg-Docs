@@ -192,7 +192,7 @@ Bats are bought with cash at the Bat Shop booth. Each looks better, is luckier, 
 
 **Limit.** Cash and power both stop at 10^300 (`most` in `Tuning`). Amounts are shortened with K, M, B, T, Qa, Qi, S, Sv, O, N, Dc (10^33), Udc, Ddc and so on, through Svqt (10^174), up to Nng (10^300). A number keeps about 15 digits, so adding something far smaller than that to a huge amount changes nothing. The Top Power and Top Money stores hold values above 10^15 as an exponent; only read them through `Leaderboards.unpack`.
 
-**Bat skins.** A skin changes how a bat looks and nothing else. Every skin fits every bat, one is worn at a time, and everyone sees it. They are chosen with the SKINS button at the top of the screen, from anywhere, or on the SKINS tab of the Bat Shop. A player's own skins come first in the list, and a new one is put on straight away.
+**Bat skins.** A skin changes how a bat looks and nothing else. Every skin fits every bat, one is worn at a time, and everyone sees it. The SKINS button at the top of the screen opens the skins a player owns, to change between from anywhere. The SKINS tab of the Bat Shop shows every skin, their own first, and is where they are bought. A new one is put on straight away.
 
 | Skin | From |
 |---|---|
