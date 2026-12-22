@@ -316,13 +316,15 @@ Everyone sees the ball a player hits; balls in training stay plain. Decorations 
 - **Quests** are the same for everyone and pay by themselves: 1 hourly (2 points), 3 daily (3 each, new at 00:00 UTC), 3 weekly (15 each, new on Monday) and 5 for the whole season (8 each, done once). They ask for hits, Perfect hits, rarities, sizes, mutations, 2x circles or sales, or two of those at once. Standing at the pitching machine alone never counts, and nothing depends on distance or cash. Every daily, weekly and season quest together reaches tier 30 in about 21 days.
 - **Adding quests while a season runs:** progress is saved by a quest's place in its hour, day or week, so a changed list could pay twice. Give new ones a `from`: a Monday after the update. The ones added in December start on 28 December 2026. Never reorder a season's own quests.
 - **Rewards:** boosts, cash and looks, no spins. Cash is what the player's own stable makes in 3 to 13 minutes, without a running cash boost (twice that in the paid lane), with a small minimum per tier. The best rewards are in the paid lane.
-- **Boosts** (`Logic.Boosts`): 2x Luck, 2x Training (twice the power gained from training, not twice the power a player has; `Power` in the code) or 2x Cash, for 10 minutes in the free lane and 20 or 30 in the paid one. They start when claimed. The same kind adds time and never gets stronger; different kinds run together. Time only passes while the player is in the game, and is saved. The screen counts them down above the bat's line.
+- **Boosts** (`Logic.Boosts`): 2x Luck, 2x Training (twice the power gained from training, not twice the power a player has; `Power` in the code) or 2x Cash, for 10 minutes in the free lane and 20 or 30 in the paid one. They start when claimed. The same kind adds time and never gets stronger; different kinds run together. Time only passes while the player is in the game, and is saved. The screen counts them down among the timers.
 - **Tiers for Robux:** 1 for 49 or 5 for 199. They keep the progress towards the next tier, and aren't offered when fewer tiers are left. Bought tiers that can't be used count for the next season.
 - **The paid lane** costs 399 Robux and is bought again each season. Buying it late opens every tier already reached. It is a developer product, because a game pass would last forever. A payment that can't be used yet counts for the next season.
 - **At the end of a season,** rewards that were reached but not claimed are given automatically, and points start over.
 - **A new season** is a new line in `seasons`, with an ID never used before, and new rewards in the lanes.
 
-The HUD windows come from the UIverse kits, connected to this game's own server code.
+The HUD windows come from the UIverse kits, connected to this game's own server code and restyled (`DESIGN.md`).
+
+**One Gifts button.** Daily, playtime, the wheel, codes and the group reward are tabs of one window. The button counts what is ready to take and opens the tab that has it; with nothing ready it shows the time until the next gift. On the right, one banner at a time offers spins, x2 Money or the cash pack and changes every 8 seconds, but not under a pointer.
 
 **Cash rewards grow with the player.** Daily, playtime, wheel, group and code cash is worth some minutes of what the player's own stable makes, without a running boost, and has a small minimum (`Seconds` and `Cash` in `Config.Hud`, worked out in `Logic.Worth`, as in the season pass). The windows show the player's own amounts. Cash packs for Robux are fixed.
 
@@ -351,7 +353,9 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 | Close a window | its X | B | its X |
 | Roles panel, if allowed | H | - | its button |
 
-- One window is open at a time. While one is open nothing counts as a swing, and while batting the menus step aside. Screens shorter than 500 pixels (phones) get a tighter layout that keeps the thumbstick and jump button free.
+- The look and the feel of the interface are in `DESIGN.md`, who it is for in `PRODUCT.md`. `Controllers.Ui` draws it, `Shared.Juice` makes every button lift, squash, spring and spark, and `Controllers.Timers` holds the text lines in the corner. A button with the attribute `Tempt` hops: use it only for something that can be taken or afforded now.
+- The two slots at the bottom show the bat in hand with its dice and the companion with its distance. Pressing one opens that tab of the inventory.
+- One window is open at a time. While one is open nothing counts as a swing and the HUD's buttons are hidden, and while batting the menus step aside. Screens shorter than 500 pixels (phones) get a tighter layout that keeps the thumbstick and jump button free.
 
 - Little arcs of lightning crackle over every pitching machine, more with each ball, and a yellow storm on the player's own at double speed (`Controllers.MachineSparks`).
 - Every message to players uses one banner at the top of the screen, in front of all windows: red when something is refused, green when it worked. Client code calls `Ui.toast(text, bad)`; the kits fire `MainHUD.ShowToast`.
