@@ -460,7 +460,7 @@ In `ReplicatedStorage.Shared.Config.Hud`, `Products.<key>.Id`.
 |---|---|---|---|
 | `x2Money` | 2x cash from hits and stable income, forever | 199 | `2130546346` |
 
-### Developer products, shop: 12
+### Developer products, shop: 15
 
 Same file and field as the game pass.
 
@@ -480,9 +480,9 @@ Same file and field as the game pass.
 | `PassTier5` | 5 tiers of the current season's pass | 199 | `3750007963` |
 | `SkinReindeer` | the Reindeer bat skin | 149 | `3749979571` |
 | `SkinSanta` | the Santa bat skin | 249 | `3749979576` |
-| `StablePirate` | the Pirate Ship stable | 299 | not made yet: the ID is 0, so it is only shown in Studio |
-| `StableSpace` | the Space Base stable | 399 | not made yet: the ID is 0, so it is only shown in Studio |
-| `StableDragon` | the Dragon's Lair stable | 499 | not made yet: the ID is 0, so it is only shown in Studio |
+| `StablePirate` | the Pirate Ship stable | 299 | `3750254630` |
+| `StableSpace` | the Space Base stable | 399 | `3750254635` |
+| `StableDragon` | the Dragon's Lair stable | 499 | `3750254640` |
 
 The real price is the one set in the Creator Dashboard; `Price` in `Config.Hud` matches it and is shown until Roblox's product info loads (and on the right-side offer buttons).
 
