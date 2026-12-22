@@ -311,7 +311,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 
 ## 9. IDs that must be added
 
-Any entry left at `0` means "not set up". Paths are in the Roblox place. The game pass and all developer products below have been created on sale and wired in, with custom 512x512 icons (source PNGs in `icons/`) for all but the season pass, its tiers and the two skins; the group reward's group ID is set; the name tags' one is still `0`.
+Any entry left at `0` means "not set up". Paths are in the Roblox place. The game pass and all developer products below have been created on sale and wired in, with custom 512x512 icons (source PNGs in `icons/`); the season pass's is a Christmas one, to change with the season; the group reward's group ID is set; the name tags' one is still `0`.
 
 Products and passes must be created in this experience: [Creator Dashboard](https://create.roblox.com/dashboard/creations) > Homerun for Egg > Monetization. IDs from another game won't work.
 
