@@ -387,13 +387,14 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 
 ## 8. Admins and name tags
 
-**Admin panel.** The ADMIN button appears for anyone with rank 254 or higher in the group that owns the game. The server checks this on every request. It finds the group by itself, so it needs no ID.
+**Admin panel.** The shield button, left of Invite and Settings, appears for anyone with rank 254 or higher in the group that owns the game. The server checks this on every request. It finds the group by itself, so it needs no ID. The window is built from the same parts as the other windows (`Ui`): pick a player or everyone on the left, then a tab. What can't be done to who is picked is grey. Pets, bats and skins are picked from a grid of pictures, pets by rarity or by searching.
 
-- For one player or everyone: give cash, set power, extra luck until they leave, give an animal, choose the next egg. Amounts can be typed as `5000`, `2.5m`, `3 Svqt`, `1e256` or `10^256`.
-- For one player: go to, bring, kick, ban for 1 day, 7 days or forever. Unban works by username.
+- **GIVE:** for one player or everyone: give cash, set power, luck times up to 1Qa until they leave, give an animal, choose the next egg. Amounts can be typed as `5000`, `2.5m`, `3 Svqt`, `1e256` or `10^256`. An animal's section can be chosen, because it sets what the animal earns; it starts at the farthest one it lives in. For one player: choose the exact pet or the dice of the next hit, and give every boost for 5 minutes.
+- **PLAYER:** go to, bring, kick, ban for 1 day, 7 days or forever. Unban works by username.
 - Admins can't kick or ban each other.
-- **TEST tab,** for trying out features on one player at a time, in Studio and in the live game: hold or own any bat, wear or own any skin, choose the dice or the exact pet of the next hit, add season points, give every boost for 5 minutes, own every ball, title and decoration, open the paid lane, start one's own pass over, set the level of the pitching machine or the stable, 10 spins, make the daily and playtime rewards ready, fill the stable, move to another server like an idle player, start the next server event for a minute, bring the server goal to its last hit, pretend 8 hours away, and fill a page of the book. What it gives is real and is saved.
-- Donation shows can be played from the TEST tab in Studio only, so real players never see a donation nobody made. An admin can only reset their own season pass, because a reset takes away a paid lane.
+- **TEST,** for trying out features on one player at a time, in Studio and in the live game: hold or own any bat, wear or own any skin, own every ball, title and decoration, set the level of the pitching machine or the stable, fill the stable, add season points, open the paid lane, start one's own pass over, 10 spins, make the daily and playtime rewards ready, fill a page of the Index, pretend 8 hours away, move to another server like an idle player, and see the question whether to start over. What it gives is real and is saved.
+- **SERVER:** start any event for a minute, or bring the server goal to its last hit. Donation shows can be played here in Studio only, so real players never see a donation nobody made.
+- An admin can only reset their own season pass, because a reset takes away a paid lane, and only ask themselves whether to start over.
 - What the panel may ask for is in `Logic.Admin`; a new test tool needs a check there, an action in `Services.Admin` and a button in `Controllers.AdminPanel`.
 
 **Name tags** (UIverse kit) are separate and do need the group ID. Tags are Owner, Developer, Admin, Staff, YouTuber and Member. A title from the season pass is a separate line above it (`Services.Looks`). One tag is shown per player, with a microphone bubble for voice chat. Country flags are switched off, because they tell strangers where a player lives.
