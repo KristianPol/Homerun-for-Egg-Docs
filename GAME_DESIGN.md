@@ -192,7 +192,7 @@ Bats are bought with cash at the Bat Shop booth. Each looks better, is luckier, 
 
 **Limit.** Cash and power both stop at 10^300 (`most` in `Tuning`). Amounts are shortened with K, M, B, T, Qa, Qi, S, Sv, O, N, Dc (10^33), Udc, Ddc and so on, through Svqt (10^174), up to Nng (10^300). A number keeps about 15 digits, so adding something far smaller than that to a huge amount changes nothing. The Top Power and Top Money stores hold values above 10^15 as an exponent; only read them through `Leaderboards.unpack`.
 
-**Bat skins.** A skin changes how a bat looks and nothing else. Every skin fits every bat, one is worn at a time, and everyone sees it. The SKINS button at the top of the screen opens the skins a player owns, to change between from anywhere. The SKINS tab of the Bat Shop shows every skin, their own first, and is where they are bought. A new one is put on straight away.
+**Bat skins.** A skin changes how a bat looks and nothing else. Every skin fits every bat, one is worn at a time, and everyone sees it. The SKINS button at the top of the screen opens what a player owns, to change between from anywhere: bat skins, balls and titles. The SKINS tab of the Bat Shop shows every skin, their own first, and is where they are bought. A new one is put on straight away.
 
 | Skin | From |
 |---|---|
@@ -208,13 +208,32 @@ Bats are bought with cash at the Bat Shop booth. Each looks better, is luckier, 
 
 All bats are built from the same named parts. `BatSkins.dress` recolours those and adds up to 12 small pieces, listed in `Config.Skins`. The bat keeps its own hit effect.
 
+**Balls, titles and decorations** (`Config.Looks`) are won in the season pass, kept for good, and change nothing but the look.
+
+| Look | Kind | Tier |
+|---|---|---|
+| Snowball | ball | free 10 |
+| Ornament Ball | ball | paid 5 |
+| Gingerbread Ball | ball | paid 20 |
+| String Lights | stable decoration | free 18 |
+| Snowman | stable decoration | paid 10 |
+| Big Christmas Tree | stable decoration | paid 25 |
+| Snow Slugger | title | free 22 |
+| Christmas Champion | title | free 30 |
+| Santa's Slugger | title | paid 28 |
+
+Everyone sees the ball a player hits; balls in training stay plain. Decorations each have a place of their own on the stable, so all of them show at once (`Shared.Decor` builds them; nothing collides). A title is a line above the name tag. Titles are fixed texts, never typed by players.
+
 ## 6. Rewards and shop window
 
 **Season pass** (Pass button, top left). 30 tiers with a free and a paid lane. The first season, Christmas, runs from 22 December 2026 to 22 January 2027, midnight UTC. All of it is in `Config.Season`.
 
 - **Points** come only from quests. Everyone starts at tier 1, so its reward can be claimed right away. Tiers 2 to 5 cost 5 points each, then 8, 11, 14, 17 and 20 for each next five: 370 in total.
-- **Quests** are the same for everyone and pay by themselves: 1 hourly (2 points), 3 daily (3 each, new at 00:00 UTC) and 3 weekly (15 each, new on Monday). They ask for hits, Perfect hits, rarities, sizes, mutations, 2x circles or sales. Standing at the pitching machine alone never counts, and nothing depends on distance or cash.
-- **Rewards:** cash, spins and skins. Cash is what the player's own stable makes in 10 to 39 minutes (twice that in the paid lane), with a minimum per tier.
+- **Quests** are the same for everyone and pay by themselves: 1 hourly (2 points), 3 daily (3 each, new at 00:00 UTC), 3 weekly (15 each, new on Monday) and 5 for the whole season (8 each, done once). They ask for hits, Perfect hits, rarities, sizes, mutations, 2x circles or sales, or two of those at once. Standing at the pitching machine alone never counts, and nothing depends on distance or cash. Every daily, weekly and season quest together reaches tier 30 in about 21 days.
+- **Adding quests while a season runs:** progress is saved by a quest's place in its hour, day or week, so a changed list could pay twice. Give new ones a `from`: a Monday after the update. The ones added in December start on 28 December 2026. Never reorder a season's own quests.
+- **Rewards:** boosts, cash and looks, no spins. Cash is what the player's own stable makes in 3 to 13 minutes, without a running cash boost (twice that in the paid lane), with a small minimum per tier. The best rewards are in the paid lane.
+- **Boosts** (`Logic.Boosts`): 2x Luck, 2x Power (what training gives) or 2x Cash, for 10 minutes in the free lane and 20 or 30 in the paid one. They start when claimed. The same kind adds time and never gets stronger; different kinds run together. Time only passes while the player is in the game, and is saved. The screen counts them down above the bat's line.
+- **Tiers for Robux:** 1 for 49 or 5 for 199. They keep the progress towards the next tier, and aren't offered when fewer tiers are left. Bought tiers that can't be used count for the next season.
 - **The paid lane** costs 399 Robux and is bought again each season. Buying it late opens every tier already reached. It is a developer product, because a game pass would last forever. A payment that can't be used yet counts for the next season.
 - **At the end of a season,** rewards that were reached but not claimed are given automatically, and points start over.
 - **A new season** is a new line in `seasons`, with an ID never used before, and new rewards in the lanes.
@@ -231,7 +250,7 @@ The HUD windows come from the UIverse kits, connected to this game's own server 
 - **Donation shows,** seen by the whole server and bigger with the amount: every donation drops a crate by parachute with the donor's picture, 500 Robux adds a blimp and confetti, 1,000 a rocket and fireworks, 10,000 a falling meteor.
 - **Settings:** Music and SFX sliders, each with its own mute button. They last until the player leaves the game.
 
-Robux cash and spins lead to chance-based rewards, so players whose region restricts paid random items can't buy them. That includes the season pass, which holds both. Bat skins are always the same item, so everyone can buy them. Keep that check.
+Robux cash and spins lead to chance-based rewards, so players whose region restricts paid random items can't buy them. That includes the season pass and its tiers, which hold cash and luck. Bat skins are always the same item, so everyone can buy them. Keep that check.
 
 ## 7. Look, sound and map
 
@@ -279,11 +298,11 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 - For one player or everyone: give cash, set power, extra luck until they leave, give an animal, choose the next egg. Amounts can be typed as `5000`, `2.5m`, `3 Svqt`, `1e256` or `10^256`.
 - For one player: go to, bring, kick, ban for 1 day, 7 days or forever. Unban works by username.
 - Admins can't kick or ban each other.
-- **TEST tab,** for trying out features on one player at a time, in Studio and in the live game: hold or own any bat, wear or own any skin, choose the dice or the exact pet of the next hit, add season points, open the paid lane, start one's own pass over, set the level of the pitching machine or the stable, 10 spins, make the daily and playtime rewards ready, fill the stable, and move to another server like an idle player. What it gives is real and is saved.
+- **TEST tab,** for trying out features on one player at a time, in Studio and in the live game: hold or own any bat, wear or own any skin, choose the dice or the exact pet of the next hit, add season points, give every boost for 5 minutes, own every ball, title and decoration, open the paid lane, start one's own pass over, set the level of the pitching machine or the stable, 10 spins, make the daily and playtime rewards ready, fill the stable, and move to another server like an idle player. What it gives is real and is saved.
 - Donation shows can be played from the TEST tab in Studio only, so real players never see a donation nobody made. An admin can only reset their own season pass, because a reset takes away a paid lane.
 - What the panel may ask for is in `Logic.Admin`; a new test tool needs a check there, an action in `Services.Admin` and a button in `Controllers.AdminPanel`.
 
-**Name tags** (UIverse kit) are separate and do need the group ID. Tags are Owner, Developer, Admin, Staff, YouTuber and Member. One tag is shown per player, with a microphone bubble for voice chat. Country flags are switched off, because they tell strangers where a player lives.
+**Name tags** (UIverse kit) are separate and do need the group ID. Tags are Owner, Developer, Admin, Staff, YouTuber and Member. A title from the season pass is a separate line above it (`Services.Looks`). One tag is shown per player, with a microphone bubble for voice chat. Country flags are switched off, because they tell strangers where a player lives.
 
 **Roles panel** (H, only for the Owner and Admins):
 
@@ -292,7 +311,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 
 ## 9. IDs that must be added
 
-Any entry left at `0` means "not set up". Paths are in the Roblox place. The game pass and all developer products below have been created on sale and wired in, with custom 512x512 icons (source PNGs in `icons/`) for all but the season pass and the two skins; the group reward's group ID is set; the name tags' one is still `0`.
+Any entry left at `0` means "not set up". Paths are in the Roblox place. The game pass and all developer products below have been created on sale and wired in, with custom 512x512 icons (source PNGs in `icons/`) for all but the season pass, its tiers and the two skins; the group reward's group ID is set; the name tags' one is still `0`.
 
 Products and passes must be created in this experience: [Creator Dashboard](https://create.roblox.com/dashboard/creations) > Homerun for Egg > Monetization. IDs from another game won't work.
 
@@ -339,6 +358,8 @@ Same file and field as the game pass.
 | `Cash4M` | 4,000,000 cash | 1,199 | `3749451532` |
 | `Cash8M` | 8,000,000 cash | 1,999 | `3749451536` |
 | `SeasonPass` | the paid lane of the current season | 399 | `3749979566` |
+| `PassTier1` | 1 tier of the current season's pass | 49 | `3750007955` |
+| `PassTier5` | 5 tiers of the current season's pass | 199 | `3750007963` |
 | `SkinReindeer` | the Reindeer bat skin | 149 | `3749979571` |
 | `SkinSanta` | the Santa bat skin | 249 | `3749979576` |
 
@@ -383,7 +404,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 
 | Place in the game | Contents |
 |---|---|
-| `ReplicatedStorage.Shared.Config` | All balance numbers and content: `Tuning`, `Bats`, `Rarities`, `Zones`, `Eggs`, `Animals`, `Skins`, `Season`, `Hud`, `Music`, `Worlds` |
+| `ReplicatedStorage.Shared.Config` | All balance numbers and content: `Tuning`, `Bats`, `Rarities`, `Zones`, `Eggs`, `Animals`, `Skins`, `Looks`, `Boosts`, `Season`, `Hud`, `Music`, `Worlds` |
 | `ReplicatedStorage.Shared.Logic` | Rules without side effects, used by both sides: `HitMath`, `PowerBar`, `BallPath`, `RarityRoll`, `Dice`, `Hatch`, `HatchShow`, `NumberFormat`, `Training`, `Pitching`, `Stable`, ... |
 | `ReplicatedStorage.Shared.Net` | The one place where this game's remotes are named |
 | `ReplicatedStorage.Shared.AnimalFactory` | Builds any animal, with its size and mutation; holds the looks up to Legendary |
@@ -450,6 +471,6 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 ## 13. Open points
 
 - The name tags' group ID in section 9.
-- Never tested: the season pass and bat skins in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
+- Never tested: the season pass with its boosts and bought tiers, bat skins, balls, titles and stable decorations in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
 - Luck from distance was cut to a fifth on 2026-12-21, so the farthest hits give x21, the same as before the valley was made longer. How it plays is not tested yet.
-- The unit tests were run in Edit mode on 2026-12-22: 192 of 194 passed. The stables were rearranged after that, and only `StableMap_Test` was run again (it passed). The two in `Announce_Test` need a running game, and so does `FlightCamera_Test`, which was not counted. They still have to be run there.
+- The unit tests were run in Edit mode on 2026-12-22, after the season pass was expanded: all 230 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there.
