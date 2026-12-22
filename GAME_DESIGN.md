@@ -23,13 +23,13 @@ Snapshot of 2026-12-22. The code lives only in the Roblox place, not in this rep
 
 ## 1. Core loop
 
-1. Walk into the batting area. A short cinematic plays while your luck dice are rolled, then the power bar appears.
+1. Walk into the batting area. A short cinematic plays, then the power bar appears.
 2. Stop the arrow as close to the middle as possible.
-3. The ball flies. Its distance decides the egg's theme and adds luck.
+3. The ball flies half a second, your companion hits it on in slow motion, it flies another half second and the luck dice roll. Then it shoots off. Its distance decides the egg's theme and the cash.
 4. The egg hatches where the ball stopped. The animal goes to your stable and you get cash for the hit.
-5. Train at the pitching machine, buy a luckier bat, make room for more animals, and hit again.
+5. Train at the pitching machine, buy a bat with more dice, make room for more animals, and hit again.
 
-There are no rebirths, no trading and no equipping of animals: every animal in the stable counts.
+There are no rebirths, no trading and no equipping of animals: every animal in the stable counts. One of them is also your companion.
 
 **What brings players back and keeps them** is in [section 14](#14-keeping-players).
 
@@ -37,15 +37,9 @@ There are no rebirths, no trading and no equipping of animals: every animal in t
 
 **One plate for everybody.** Players pass through each other, and players inside the batting area can't see each other. Moving leaves the batting area at any stage; a ball already hit still lands and pays out. Asking to bat again before then puts the player next up, and the at-bat starts as soon as that ball has paid out. A full stable refuses the at-bat.
 
+**Walking.** Players walk at 24 studs a second, 1.5 times the Roblox default (`StarterPlayer.CharacterWalkSpeed`).
+
 **Stepping up.** The first at-bat has a 4.9-second wind-up: camera cuts between black bars while the batter walks in and does a flourish. Hitting again without leaving takes 2.3 seconds. A player who stands at the plate for 60 seconds without swinging loses the turn.
-
-**Luck dice.** While stepping up, the bat's dice are thrown on screen and slam down one by one, each multiplying the luck shown above them. Sixes burn gold. The server rolls them; the client only shows the result.
-
-```
-dice luck = all faces multiplied together
-```
-
-Eight sixes give x1,679,616. An earlier version took the square root of it (x1,296); whether the stronger dice stay is an open point (section 13). How many dice each bat rolls is in section 5.
 
 **Power bar.** The arrow travels up and down at 0.9 bar lengths per second. The best spot is the middle. If nobody stops it for two turns (up and back down twice, about 4.4 seconds), the bat swings by itself with the arrow at the bottom, in the red: a Weak hit.
 
@@ -56,20 +50,56 @@ Eight sixes give x1,679,616. An earlier version took the square root of it (x1,2
 | Good | up to 6 sweet spots | x1 |
 | Weak | anything else | x1 |
 
-**Distance**, clamped to 5 to 10,000 studs:
+**Distance**, clamped to 5 to 100,000 studs:
 
 ```
 miss     = distance from the middle / 0.5        (0 to 1)
 strength = 0.15 + 0.85 * (1 - miss)^1.6
-distance = 126.5 * (power / 10)^0.3 * strength * carry
+distance = 126.5 * (power / 10)^0.3 * strength * carry * companion
 carry    = random, 0.9 to 1.1
 ```
 
-Players start with 10 power. Ten times the power doubles the distance: 1,000 power gives about 500 studs, 100,000 power about 2,000, and about 22 million power reaches the end of the valley.
+Boosts are always shown to players as xN, never as a percentage (`NumberFormat.times`).
+
+Players start with 10 power. Ten times the power doubles the distance: 1,000 power gives about 500 studs, 100,000 power about 2,000, about 21 million power goes once around the Earth (10,000 studs) and about 46 billion reaches the far end of the Moon (100,000). A companion gets there with much less.
 
 **The impact frame.** The player's own hit is held for 0.5 seconds with the Wooden bat and 0.1 longer with each better one, up to 1.2 seconds for Inferno and Galaxy. Celestial has the longest, 1.3 seconds, and it is never more (`impact` in `Config.Bats`): the camera cuts to the batter (from further back the better the bat, as its effects are bigger), who follows through in slow motion (`creep` in `BatPose`) while the bat's own burst flies. The ball pops a little off the bat, already the way it is going to fly, and hangs there, the screen shakes slightly, and then the ball goes. The burst is bigger the better the hit. In training, every hit of the player's own gets a lighter one of 0.35 seconds: the camera leans in slightly. It is always over before the next ball is hit, also at double speed. Players with reduced motion get no close-up, shake or flash, and no hold in training.
 
-**Flash frames.** A hit of 85% strength or better adds a run of flash frames, like an anime blow (`Controllers.ImpactFrames`). For a moment each, the picture snaps to black ink, white, red or blue with speed lines, and the camera jumps to a new angle. There are 2 at 85% and one more for every 5%, up to 5 for a dead-on hit, then a last white one as the ball leaves. Only the hitter sees them, and never with reduced motion.
+**Flash frame.** A hit of 85% strength or better shows one frame of black ink with speed lines (`Controllers.ImpactFrames`). The camera keeps one angle. Only the hitter sees it, and never with reduced motion. The companion's hit has a small one of its own: a shorter flash with lines in the colour of its rarity, while the ball stays on its bat for 0.25 seconds (`blow` in `Journey`).
+
+**Events in the air.** After the bat, things happen to the ball one after the other, from a list: `Journey.events` in `Logic.Journey`. Before each one it flies for half a second, then it hangs in slow motion until the event is over. After the last one it shoots off to where it lands.
+
+| Event | Takes | Happens |
+|---|---|---|
+| `companion` | 0.7 s, the hit after 0.45 | with any animal |
+| `dice` | 1.9 s, and 0.22 more per die after the first, up to 3.8 | with any dice |
+
+An event that doesn't apply is skipped, so without a companion the dice roll after the first half second. The path is a formula, so everybody sees the same ball and companion; the dice, glow, slow-motion colours and luck are only for the hitter.
+
+**Companion.** The player picks one of their animals in the Stable window; until then, or once it is sold, the strongest is used. It is already winding up with a copy of the player's bat as the ball arrives, and multiplies the distance, up to the end of the Moon. Without animals there is no second hit, only the dice. The numbers are in `Config.Companions`, the rules in `Logic.Companion`, the show in `Controllers.CompanionHit`.
+
+| Rarity | Distance | | Size | Distance | | Mutation | Distance |
+|---|---|---|---|---|---|---|---|
+| Common | x1.25 | | Normal | x1 | | None | x1 |
+| Uncommon | x1.4 | | Big | x1.05 | | Silver | x1.03 |
+| Rare | x1.6 | | Huge | x1.1 | | Gold | x1.06 |
+| Epic | x1.8 | | Giant | x1.2 | | Diamond | x1.1 |
+| Legendary | x2 | | | | | Rainbow | x1.2 |
+| Mythical | x2.3 | | | | | | |
+| Divine | x2.6 | | | | | | |
+| Celestial | x3 | | | | | | |
+| Secret | x3.5 | | | | | | |
+| Transcendent | x4 | | | | | | |
+
+**Luck dice.** The bat's dice are thrown on screen and slam down one by one. Every face multiplies the luck shown above them: a 2 doubles it, a 6 makes it six times as much. Sixes burn gold. The server rolls them with the swing; the client only shows the result.
+
+```
+dice luck = all faces multiplied together
+```
+
+Eleven sixes, with the Celestial Bat, give x362,797,056. The numbers are meant to be huge; balancing them comes later. How many dice each bat rolls is in section 5.
+
+**The trail** (`Controllers.BallCharge`) grows along the way: two ribbons spiral behind the batter's hit, more in the colour of the animal's rarity after the companion's, and with every die it gets more ribbons, more speed and more light. From x1,000 dice luck it is a rainbow.
 
 **The ball.**
 
@@ -87,23 +117,33 @@ Players start with 10 power. Ten times the power doubles the distance: 1,000 pow
 | 10M | pink, with rings |
 | 30M | rainbow, with rings |
 
-**The flight camera.** A ball with a companion or luck dice stops in the air for a moment (`Logic.Journey`): the companion hits it on, then the dice roll. The hitter's camera (`Controllers.FlightCamera`) races after the ball off the bat, frames the companion's swing and circles the ball while the dice roll. Once the ball is let go, it swings round its side, lets it fly past the lens, circles it again, dives with it and waits on the ground for the landing. Short flights get fewer of these shots. Players with reduced motion get one calm move behind the ball instead.
+**The flight camera** (`Controllers.FlightCamera`) is always right behind the ball and a little above its path, so the fire and the trail stay under it. There are no cuts and no circling. The faster the ball, the farther back it is (17 to 32 studs) and the wider the lens (72 to 98 degrees, both level off). Where the ball hangs in the air (`Logic.Journey`) it comes in close, and moves aside just enough to show the companion. The trail of the player's own ball ends before the camera. With reduced motion the lens stays at 70 degrees.
 
-**On screen.** While the ball flies, the distance, the luck so far and the section it is over count along. Beating your own record shows NEW BEST!
+**How fast it flies.** The farther a hit, the faster the ball: about 275 studs a second on average for 2,000 studs and 740 for 10,000. A ball for the Moon crosses the valley at 1,050 to 1,600, by how far it goes (`SLOW` and `FAST` in `Logic.BallPath`).
+
+**On screen.** While the ball flies, the distance and the section it is over count along, with the luck of the hit under the distance: the timing at first, and the dice as well once they are down. Beating your own record shows NEW BEST!
 
 **Luck of a hit** = zone luck x dice luck, times boosts, events and admin luck. A bat's luck is in its dice, and distance doesn't add any.
 
-**Cash of a hit** = distance / 10 x income of the egg's rarity x money multiplier, at least 1.
+**Cash of a hit** = distance / 10 x income of the egg's rarity x what its section pays x money multiplier, at least 1. Past 10,000 studs only every 45th stud counts.
 
 ## 3. Valley, eggs and animals
 
-The valley is 10,000 studs long: ten sections of 1,000 studs each, in this order.
+The world is a globe that looks flat. The valley goes once around the Earth in 10,000 studs: nine sections of 1,000 studs each, then the Christmas Village comes round again.
 
-Farm, Forest, Jungle, Savanna, Desert, Ocean, Candy Land, Volcano, North Pole, Outer Space.
+Farm, Forest, Jungle, Savanna, Desert, Ocean, Candy Land, Volcano, North Pole, (Christmas Village), The Moon.
+
+The village stretch (9,000 to 10,000) has the North Pole's eggs. A ball that goes farther flies to the Moon, which is the tenth section: 10,000 to 100,000 studs.
+
+**Sections get harder and pay more.** In every next section all rarities above Common are 3 times as unlikely, which is about what one more luck die makes up for, and animals earn 4 times as much (`HARDER` and `PAYS` in `Config.Zones`). An Uncommon is 1 in 6 on the Farm and 1 in 118,098 on the Moon; Common always starts at 1 in 3. So good bats still find common eggs in far sections. Training boosts don't depend on the section. Animals remember the section of their egg (`from`); those hatched before this count as from the farthest section they live in.
+
+**The trip to the Moon** (`Journey.space`, `Controllers.SpaceTrip`). The ball flies over the whole valley and the village, then climbs while the sky turns from day through sunset to stars. It is already in space when the camera pulls back to show the whole Earth. The ball swings round it and off in one bend that never turns the other way, past the camera, which turns after it; only then is the Moon there, with the ball on its way to it. The picture goes dark and gets light again over the Moon. The ball keeps its own fire and trail all the way. It comes in 130 studs above the Moon, no higher than a ball flies, so that hills hide the edges, and glides for 2.2 seconds, the same for every hit, in which it can't fall. After that it falls as far as it was hit, in 1.9 to 5 seconds, and the counter, which stayed at 10,000 until then, runs on. From the last event in the air to the landing it takes about 17 to 22 seconds.
+
+**The Moon** is one area for now, with an egg of every rarity standing along it as a placeholder. Its eggs hatch the space animals. It is a short scene of its own past the end of the valley, where one stud counts for 45 (`Logic.Globe`). The Earth and the Moon are built from plain parts by `Controllers.SpaceMap`, on the player's own screen, the first time they are needed, and are only in the world while they can be seen.
 
 The section where the ball stops decides the egg's theme. Luck decides its rarity. Every section has an egg of every rarity, with three looks (up to Rare, up to Mythical, above).
 
-| Rarity | Chance at luck 1 | Income per second | Training boost | Animals |
+| Rarity | Chance on the Farm at luck 1 | Income per second on the Farm | Training boost | Animals |
 |---|---|---|---|---|
 | Common | the rest | 1 | 10% | 33 |
 | Uncommon | 1 in 6 | 4 | 20% | 33 |
@@ -116,7 +156,7 @@ The section where the ball stops decides the egg's theme. Luck decides its rarit
 | Secret | 1 in 1,000,000 | 400,000 | 2,500% | 9 |
 | Transcendent | 1 in 10,000,000 | 5,000,000 | 6,000% | 9 |
 
-Luck multiplies every chance except Common's. The rarest tiers are filled first, so high luck squeezes out the common end.
+Luck multiplies every chance except Common's. The rarest tiers are filled first, so high luck squeezes out the common end, which harder sections make up for.
 
 **What hatches.** 222 animals, each at home in one or more sections: a Farm egg gives farm animals, a North Pole egg arctic ones. Where a section has none of that rarity, any animal of the rarity can come out. Each egg holds three classes of its own rarity:
 
@@ -167,7 +207,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 
 - Training runs by itself: a ball comes every second (`pitchEvery` in `Tuning`), the batter hits every one, and every one pays the full rate. There is nothing to time, so AFK training is possible on purpose.
 - Each ball arrives at a different spot, anywhere the bat can reach and a stretch further round than the last. The batter leans and reaches for it (`aim` in `BatPose`).
-- **2x circle.** Every 5 seconds a circle pops up somewhere on the screen for 4 seconds, with a ring closing in on it. Click or tap it, or press L1 on a gamepad, and the machine throws twice as fast for 2 seconds. The numbers are `boostGap`, `boostShown`, `boostLasts` and `boostSpeed` in `Tuning`.
+- **2x circle.** Every 5 seconds a circle pops up somewhere on the screen for 4 seconds, with a ring closing in on it. Click or tap it, or press L1 on a gamepad, and the machine throws twice as fast for 2 seconds. Clicking every circle earns about 40% more than AFK. The numbers are `boostGap`, `boostShown`, `boostLasts` and `boostSpeed` in `Tuning`.
 - The full swing is the same animation as at the plate: a new swing for a bat is made once, in `BatPose`, and chosen in `fullSwing` of `Controllers.BatMotion`. It has to meet the ball where the current one does.
 - Roblox disconnects players after 20 idle minutes, and a game can't stop that. So after 17.5 idle minutes (`afkMove` in `Tuning`) the player is told and moved to another server of the game, where the idle time starts over. Their save goes with them, and if they were training they are put back on their own pad and train on. It retries until it works; if public servers keep refusing, they get a new server of their own, and players in a private server go back to it. Each move counts as a new visit, so playtime rewards start over, and admin luck is lost. `Services.Afk` and `Controllers.Afk`; `/afk` in Studio moves the player at once.
 - Full rate, per half second = `(floor(1.45^(level - 1)) + level - 1) * (1 + boosts of all animals in the stable)`, rounded. A ball pays twice that; parts of a power are carried over to the next ball.
@@ -176,7 +216,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 
 ## 5. Bats and economy
 
-Bats are bought with cash at the Bat Shop booth. Each looks better, rolls one more luck die, has a slightly larger Perfect zone and holds its impact frame longer.
+Bats are bought with cash at the Bat Shop booth. Each looks better, rolls one more luck die, has a slightly larger Perfect zone and holds its impact frame longer. The shop window draws the dice of every bat, and on the stall a die with their number lies on the counter under each one (`Bat Shop.Dice`; placed by hand, and `BatStall_Test` checks them against `Bats`).
 
 | Bat | Price | Dice | Best dice luck |
 |---|---|---|---|
@@ -270,22 +310,23 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 
 - One window is open at a time. While one is open nothing counts as a swing, and while batting the menus step aside. Screens shorter than 500 pixels (phones) get a tighter layout that keeps the thumbstick and jump button free.
 
+- Little arcs of lightning crackle over every pitching machine, more with each ball, and a yellow storm on the player's own at double speed (`Controllers.MachineSparks`).
 - Every message to players uses one banner at the top of the screen, in front of all windows: red when something is refused, green when it worked. Client code calls `Ui.toast(text, bad)`; the kits fire `MainHUD.ShowToast`.
 - Spending cash makes no sound of its own; only gains do.
 - Colourful, vibrant and Christmas-themed: snow, lights and pines around the home square, which is called Christmas Village. Every valley section has its own theme and ground, so sections are easy to tell apart.
 - The hills around Christmas Village carry 26 little snowy houses with lit windows, fairy lights and smoking chimneys, plus Santa's workshop and the igloo; two hill sections on each side are turned to close off the back. The houses are in `Surroundings.VillageHouses` and have no collision. The lobby from before it was made smaller is in `ServerStorage.LobbyBackup2`.
 - The space around the spawn stays plain, so a new player sees the red carpet, the plate and the field first. Decorations belong around the square and on the hills. What was cleared away is in `ServerStorage.SpawnDecorRemoved`.
 - Santa's sleigh flies a lap around the lobby every 32 seconds, and five little trains share one closed railway around the big tree, the three snowmen and the tree in the square. `Controllers.Rides` moves them on each player's device. They have no collision, so they never block anyone. Two are passenger trains (red, and a blue streamliner) with some windows lit and some dark, one carries coal, one carries logs, a tank and parcels, and one is made of candy. Every stop has a tiny station with tiny people, who stroll along the platform, go in and out of the station house (`Shared.Logic.StationWalk`), and stop to hop while a train is there. Each train waits 5 seconds at every station, at its own moment. The trains go underground wherever the line meets the red path. The line itself is in `Shared.Logic.RailRoute`; if a stop changes, the rails, stations and tunnel mouths must be laid again and `RailRoute_Test` must still pass, which also checks that trains never meet.
-- The hills, stalls and board frames are built from Stud Pack V1 (Creator Store 128071741625902, by Gaelrivera135); its stud materials are in `MaterialService.StudPack`. Every hill is a cliff in its section's rock colour (chocolate in Candy Land, lava cracks in Volcano, ice at the North Pole) under an overhanging top, with snow along the edge except in Volcano and Outer Space. The stalls have candy-striped awnings, red for bats and green for selling, with snow and lights. The old hills and stalls are in `ServerStorage.MapBackup`.
-- Each section's 200 studs of hills and scenery are repeated five times, every second one turned around (`Decor.Farm`, `Farm2` to `Farm5`, and so on). `Controllers.Scenery` puts away what is more than about 2,000 studs from the camera. After changing a section's first stretch, its copies have to be made again.
-- Fog hides the end of the valley. The current section's name is at the top of the screen (hidden while a window is open), and distance is shown while the ball flies.
+- The hills, stalls and board frames are built from Stud Pack V1 (Creator Store 128071741625902, by Gaelrivera135); its stud materials are in `MaterialService.StudPack`. Every hill is a cliff in its section's rock colour (chocolate in Candy Land, lava cracks in Volcano, ice at the North Pole) under an overhanging top, with snow along the edge except in Volcano. The stalls have candy-striped awnings, red for bats and green for selling, with snow and lights. The old hills and stalls are in `ServerStorage.MapBackup`.
+- Each section's 200 studs of hills and scenery are repeated five times, every second one turned around (`Farm`, `Farm2` to `Farm5`, and so on). Every stretch is in two parts: its large shapes in `Decor`, and what is small (animals, presents, ornaments, parts under about 4 studs) in `DecorDetails`. `Controllers.Scenery` shows the first up to 900 studs from the camera, where the fog hides everything, and the second up to 500, and adds no small things while the camera is faster than 1,100 studs a second. That is about 4,800 parts at a time instead of 16,400. Scenery under 8 studs casts no shadow. After changing a section's first stretch, its copies have to be made again, in both folders.
+- Fog hides the end of the valley. The old space stretch, its floor and end wall are in `ServerStorage.SpaceBackup`. The current section's name is at the top of the screen (hidden while a window is open), and distance is shown while the ball flies.
 - The plate is at the world origin. Balls fly toward -Z; the side stables start at Z = 36, the back row's fronts are at Z = 128 and the lobby ends at Z = 178.
-- Fire is cartoon-style but layered: a soft glow, curved flames that run from a pale hot core to a deep edge in the player's own fire colour, then licks of flame, embers and a little smoke streaming off the back. It follows the ball: long and flat at full speed, short and standing up while the ball hangs in the air, with small bursts now and then. It must never cover the ball, also seen from behind. Landings throw chunks of earth and leave a crater, which goes when that player hits their next ball, or after 25 seconds.
+- Fire is cartoon-style but layered: a soft glow, curved flames that run from a pale hot core to a deep edge in the player's own fire colour, then licks of flame, embers and a little smoke streaming off the back. It follows the ball: longer the faster it goes, held as it is while the ball hangs in the air, with small bursts now and then. The trails (`Controllers.Streak`) are drawn along where the ball has been (`Flight.past`), not with Roblox trails, which fade with time: so they always end at the ball and keep their shape while it hangs. Everything about a ball reads `Flight.clock`, the same time for a whole frame; `os.clock` puts effects a few studs off a fast ball. It must never cover the ball, also seen from behind. Landings throw chunks of earth and leave a crater, which goes when that player hits their next ball, or after 25 seconds.
 - Animals, eggs and effects are built from parts by code (`AnimalFactory`, `EggFactory`, `Flames`).
 - Every animal from Mythical up has a body and pose of its own, so it can be told by its outline alone; the others share a few body shapes. Divine ones have one large radiant feature, Celestial ones floating planets and stars, Secret ones are dark or ghostly with a broken outline, and Transcendent ones are the grandest. Limits at Normal size (blocks, longest side): Mythical 70 and 8 studs; Divine, Celestial and Secret 85 and 9; Transcendent 100 and 10. `AnimalBodies_Test` checks them.
 - The training camera looks down from close behind the batter, so everywhere the bat can reach fills the middle of the screen, with the machine at the top (`EYE` and `TARGET` in `Controllers.Trainer`).
-- Every bat has its own hit effect, shown in the impact frame and on every hit in training: Wooden (a slam of wind), Maple (the same with a few red, orange and yellow maple leaves), Aluminum (sparks showering in every direction, bouncing and crackling), Carbon (black rocks with glowing cracks, streaks of lava and glowing shockwaves; no round pieces). Candy (a pink blast with a mint-striped shockwave, lollipops, mints, wrapped sweets and sprinkles), Golden (three golden shockwaves and beams of light, with a shower of coins and gems), Crystal (a crown of shiny crystals shooting out of the ball, with icy shockwaves, beams of light, diamond-shaped flashes and gleaming shards). Inferno (a whirlwind of fire around the ball's way, yellow at the root, over cracked ground, with sparks from white hot to barely glowing), Galaxy (space bends: rippling rings, light dragged in and flung out again, a spiral of stars and a glass lens behind the ball; in training a small galaxy with planets around it), Celestial (the ball gets golden-edged wings over a star turning in a circle on the ground, with swords of light coming down). In training Wooden, Maple and Crystal are kept small. Training uses fewer pieces than the plate, and fewer still when hits come fast. They are in `LOOKS` of `Controllers.HitFx`.
-- Every hit begins with a slam in the bat's colours (`slam`): a solid blast right behind the ball, there and gone at once. In training it is smaller, and Wooden, Maple and Aluminum go without. At the plate a thick shockwave follows, slabs of ground are thrown up too, the camera is knocked back, a hit of 85% or better gets its flash frames (section 2), and a second blow follows as the ball leaves. Carbon, Golden, Crystal, Inferno and Celestial go without the glow around the ball and the second blow, because every one of them ends in its own way. The burst explodes faster than life and only then hangs in slow motion (`clock`).
+- Every bat has its own hit effect, shown in the impact frame and on every hit in training: Wooden (a slam of wind), Maple (the same with a few red, orange and yellow maple leaves), Aluminum (sparks showering in every direction, bouncing and crackling), Carbon (black rocks with glowing cracks, streaks of lava and glowing shockwaves; no round pieces). Candy (a pink blast with a mint-striped shockwave, lollipops, mints, wrapped sweets and sprinkles), Golden (three golden shockwaves and beams of light, with a shower of coins and gems), Crystal (a crown of shiny crystals shooting out of the ball, with icy shockwaves, beams of light, diamond-shaped flashes and gleaming shards). Inferno (a whirlwind of fire around the ball's way, yellow at the root, over cracked ground, with sparks from white hot to barely glowing), Galaxy (space bends: rippling rings, light dragged in and flung out again, a spiral of stars and a glass lens behind the ball; in training a small galaxy with planets around it), Celestial (the ball gets golden-edged wings, with swords of light coming down around it). In training Wooden, Maple and Crystal are kept small. Training uses fewer pieces than the plate, and fewer still when hits come fast. They are in `LOOKS` of `Controllers.HitFx`.
+- Every hit begins with a slam in the bat's colours (`slam`): a solid blast right behind the ball, there and gone at once. In training it is smaller, and Wooden, Maple and Aluminum go without. At the plate a thick shockwave follows, slabs of ground are thrown up too, a hit of 85% or better gets its flash frame (section 2), and a second blow follows as the ball leaves. Carbon, Golden, Crystal, Inferno and Celestial go without the glow around the ball and the second blow, because every one of them ends in its own way. The burst explodes faster than life and only then hangs in slow motion (`clock`).
 - A hit at the plate adds the bat's finisher, a few huge shapes scaled by how good the hit is. The better the bat, the bigger everything is and the more beats the finisher has: Wooden (a cannon shot of wind with splinters), Maple (a giant maple leaf and a whirlwind of leaves), Aluminum (two big showers of sparks with a little lightning), Carbon (cracks in the ground, black rock breaking through, then two jets of lava), Candy (a giant lollipop and ribbons, then candy canes shooting out of the ground), Golden (a giant spinning coin, then towers of coins, then two fountains of coins out of the ground, while golden sparkles keep flying off the ball), Crystal (crystals along the ball's way, then a row of huge ones behind them, then the air behind the ball shatters like a window, while crystal keeps breaking off the ball), Inferno (one huge whirlwind of fire around the ball's way, yellow at the root, waves of fire that shoot up as they run out from the batter's feet, magma horns breaking out of the ground on both sides (`HORNS`) and burning rocks crashing down, then the whirlwind bursts wide open), Galaxy (a black hole in a giant galaxy while the view itself stretches, then planets whirling by, then space ripples and bursts), Celestial (the batter grows wings and a halo under a giant star, then swords of light, then whirling feathers, then the star on the ground in a circle of rising columns of light). With those last three the edges of the hitter's own screen glow too (`vignette`). Nothing big may cross the ball's way or cover the ball: giant things stand beyond the batter, the rest to the sides. They are in `FINISHERS` of `Controllers.HitFx`.
 - Every kind of hit has its own sound, built for impact rather than realism: Perfect (a sharp bat crack with a deep thump behind it), Great (a lighter version of it), Good (punch and bat) and Weak (a thud). Training always uses the Perfect one. The recordings come from Roblox's library; they are kept short, with no rumble or debris after them, and the layers are set in `HITS` of `Controllers.Audio`. A player's own hits play at full volume, other players' from where they stand.
 - Every ball lands with a ground slam: a deep hit, a rock and bursting earth, louder and deeper the farther it flew. Burning balls (500 studs or more) slam hardest.
@@ -408,7 +449,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 | Place in the game | Contents |
 |---|---|
 | `ReplicatedStorage.Shared.Config` | All balance numbers and content: `Tuning`, `Bats`, `Rarities`, `Zones`, `Eggs`, `Animals`, `Skins`, `Looks`, `Boosts`, `Season`, `Hud`, `Music`, `Worlds` |
-| `ReplicatedStorage.Shared.Logic` | Rules without side effects, used by both sides: `HitMath`, `PowerBar`, `BallPath`, `RarityRoll`, `Dice`, `Hatch`, `HatchShow`, `NumberFormat`, `Training`, `Pitching`, `Stable`, ... |
+| `ReplicatedStorage.Shared.Logic` | Rules without side effects, used by both sides: `HitMath`, `PowerBar`, `BallPath`, `Journey`, `Globe`, `Companion`, `RarityRoll`, `Dice`, `Hatch`, `HatchShow`, `NumberFormat`, `Training`, `Pitching`, `Stable`, ... |
 | `ReplicatedStorage.Shared.Net` | The one place where this game's remotes are named |
 | `ReplicatedStorage.Shared.AnimalFactory` | Builds any animal, with its size and mutation; holds the looks up to Legendary |
 | `ReplicatedStorage.Shared.AnimalBodies` | The bodies from Mythical up, one function per animal in a module per tier, drawn with the helpers in `Shapes` |
@@ -430,6 +471,8 @@ After adding IDs, save and publish the place, then check each purchase window sh
 | Add a bonus to luck, money or power | `Stats.register(...)` from a service |
 | Add a bat skin | An entry in `Config.Skins`; for Robux also a product in `Config.Hud`, for the pass also a tier in `Config.Season` |
 | Add a remote | Its name in `Net`; check every value and rate-limit it on the server |
+| Make sections harder or pay more | `HARDER` and `PAYS` in `Config.Zones` |
+| Add something that happens to the ball in the air | `Journey.events` in `Logic.Journey`; show it with `Flight.onEvent` |
 | Give a bat its own hit effect | A function under its ID in `LOOKS` of `Controllers.HitFx` |
 | Add a service or controller | A module with `start()`, and its name in that side's `Main`. Services using `Profile` callbacks come before `Profile` |
 | Add something to the save | A default in `ProfileData.new()`. Raise `VERSION` and convert old saves only if existing data changes shape |
@@ -459,7 +502,9 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 | Not this | But this |
 |---|---|
 | Several plates | One shared plate, players hidden from each other |
-| Equipping animals | Every animal in the stable counts |
+| Equipping animals to earn or train | Every animal in the stable counts; only the companion is chosen |
+| Dice while stepping up | Dice while the ball hangs in the air |
+| Camera cuts between the bat and the last event | One angle at the bat, then one flowing move |
 | An upgrade shop | Pitching machine, stable and bats are upgraded separately |
 | Training while walking around | A fixed position at the pitching machine |
 | Timing hits on training balls, with half pay for standing by | Every ball is hit and pays in full |
@@ -477,7 +522,11 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - Never tested: the season pass with its boosts and bought tiers, bat skins, balls, titles and stable decorations in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
 - **Pace.** With the current dice, a simulated player who hits once a minute, trains the rest and buys everything at once has every upgrade after 12 to 28 minutes. Real players are slower, but goals run out early. Softer dice or higher prices are to be decided after the team has played.
 - Never tested in a running game: everything in section 14.
-- The unit tests were run in Edit mode on 2026-12-22, after section 14 was built: all 246 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there.
+- The server size is 16 players.
+- The companion makes hits up to about 5.8 times as long, and the dice multiply luck by up to 363 million, so good bats get the rarest eggs almost every time in near sections. Farther sections make up for it, but bat, machine and stable prices are unchanged and probably too low for what the Moon pays.
+- Selling dice separately from bats was tried and dropped on 2026-12-22: a better bat is more dice.
+- Still to be played: the trip to the Moon, the Moon, the camera behind the ball, the new flight speeds, and how much smoother the game runs with less scenery (frame rate was not measured).
+- The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there.
 
 ## 14. Keeping players
 
@@ -494,7 +543,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 | 75% | 2x Luck, 10 min |
 | 100% | +5% cash and training for good, and a title |
 
-**Aiming** (AIM in the book). A player can pick any section their best hit has reached, and hits that would go farther land in its far half. Without it the book can't be filled, because strong players always reach Outer Space. A weaker bat finds more of the common animals. In the simulation 30 hours gave about 200 of the 222 animals with aiming, and about 30 without.
+**Aiming** (AIM in the book). A player can pick any section their best hit has reached, and hits that would go farther land in its far half. Without it the book can't be filled, because strong players always reach the Moon. A weaker bat finds more of the common animals. In the simulation 30 hours gave about 200 of the 222 animals with aiming, and about 30 without.
 
 **While away.** The stable earns 25% of its normal income for up to 8 hours, shown in a Welcome Back window. Less than 5 minutes away doesn't count, so neither does the move of idle players. The 2x Money pass and full book pages count; boosts, events and friends don't.
 
