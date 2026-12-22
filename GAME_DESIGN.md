@@ -84,7 +84,7 @@ Players start with 10 power. Ten times the power doubles the distance: 1,000 pow
 | 10M | pink, with rings |
 | 30M | rainbow, with rings |
 
-**Bullet time.** The hitter sees their own ball bent in time (`BallPath.dramatic`): it rockets off the bat, hangs at the top of its arc and smashes down, but still leaves and lands at the same moments as for everybody else. The camera (`Controllers.FlightCamera`) races after it, swings round its side, lets it fly past the lens, circles it at the top, dives with it and waits on the ground for the landing. Short flights get fewer of these shots.
+**The flight camera.** A ball with a companion or luck dice stops in the air for a moment (`Logic.Journey`): the companion hits it on, then the dice roll. The hitter's camera (`Controllers.FlightCamera`) races after the ball off the bat, frames the companion's swing and circles the ball while the dice roll. Once the ball is let go, it swings round its side, lets it fly past the lens, circles it again, dives with it and waits on the ground for the landing. Short flights get fewer of these shots. Players with reduced motion get one calm move behind the ball instead.
 
 **On screen.** While the ball flies, the distance, the luck so far and the section it is over count along. Beating your own record shows NEW BEST!
 
@@ -149,7 +149,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 
 ## 4. Stable and training
 
-**Stable.** Every player gets one, in rows of four across from the batting area. More rows open by themselves when more players join.
+**Stable.** Every player gets one, around the open square behind the batting area: two on each side and four along the back, all facing the middle. Their places are in `StableMap`. There are eight, so a server holds 8 players; raising the server size means adding places first.
 
 - Holds 10 animals at level 1, and 2 more per level, up to 40 at level 16.
 - The next level costs `250 * 2.5^(level - 1)` cash.
@@ -192,7 +192,32 @@ Bats are bought with cash at the Bat Shop booth. Each looks better, is luckier, 
 
 **Limit.** Cash and power both stop at 10^300 (`most` in `Tuning`). Amounts are shortened with K, M, B, T, Qa, Qi, S, Sv, O, N, Dc (10^33), Udc, Ddc and so on, through Svqt (10^174), up to Nng (10^300). A number keeps about 15 digits, so adding something far smaller than that to a huge amount changes nothing. The Top Power and Top Money stores hold values above 10^15 as an exponent; only read them through `Leaderboards.unpack`.
 
+**Bat skins.** A skin changes how a bat looks and nothing else. Every skin fits every bat, one is worn at a time, and everyone sees it. They are chosen on the SKINS tab of the Bat Shop, and a new one is put on straight away.
+
+| Skin | From |
+|---|---|
+| Candy Cane | 100K cash |
+| Gingerbread | 100M cash |
+| Frostbite | 1T cash |
+| Reindeer | 149 Robux |
+| Santa | 249 Robux |
+| Holly | season pass, free lane, tier 15 |
+| Gift Wrap | season pass, paid lane, tier 1 |
+| Northern Lights | season pass, paid lane, tier 15 |
+| Christmas Star | season pass, paid lane, tier 30 |
+
+All bats are built from the same named parts. `BatSkins.dress` recolours those and adds up to 12 small pieces, listed in `Config.Skins`. The bat keeps its own hit effect.
+
 ## 6. Rewards and shop window
+
+**Season pass** (Pass button, top left). 30 tiers with a free and a paid lane. The first season, Christmas, runs from 22 December 2026 to 22 January 2027, midnight UTC. All of it is in `Config.Season`.
+
+- **Points** come only from quests. Everyone starts at tier 1, so its reward can be claimed right away. Tiers 2 to 5 cost 5 points each, then 8, 11, 14, 17 and 20 for each next five: 370 in total.
+- **Quests** are the same for everyone and pay by themselves: 1 hourly (2 points), 3 daily (3 each, new at 00:00 UTC) and 3 weekly (15 each, new on Monday). They ask for hits, Perfect hits, rarities, sizes, mutations, 2x circles or sales. Standing at the pitching machine alone never counts, and nothing depends on distance or cash.
+- **Rewards:** cash, spins and skins. Cash is what the player's own stable makes in 10 to 39 minutes (twice that in the paid lane), with a minimum per tier.
+- **The paid lane** costs 399 Robux and is bought again each season. Buying it late opens every tier already reached. It is a developer product, because a game pass would last forever. A payment that can't be used yet counts for the next season.
+- **At the end of a season,** rewards that were reached but not claimed are given automatically, and points start over.
+- **A new season** is a new line in `seasons`, with an ID never used before, and new rewards in the lanes.
 
 The HUD windows come from the UIverse kits, connected to this game's own server code.
 
@@ -206,7 +231,7 @@ The HUD windows come from the UIverse kits, connected to this game's own server 
 - **Donation shows,** seen by the whole server and bigger with the amount: every donation drops a crate by parachute with the donor's picture, 500 Robux adds a blimp and confetti, 1,000 a rocket and fireworks, 10,000 a falling meteor.
 - **Settings:** Music and SFX sliders, each with its own mute button. They last until the player leaves the game.
 
-Robux cash and spins lead to chance-based rewards, so players whose region restricts paid random items can't buy them. Keep that check.
+Robux cash and spins lead to chance-based rewards, so players whose region restricts paid random items can't buy them. That includes the season pass, which holds both. Bat skins are always the same item, so everyone can buy them. Keep that check.
 
 ## 7. Look, sound and map
 
@@ -226,10 +251,12 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 - Every message to players uses one banner at the top of the screen, in front of all windows: red when something is refused, green when it worked. Client code calls `Ui.toast(text, bad)`; the kits fire `MainHUD.ShowToast`.
 - Spending cash makes no sound of its own; only gains do.
 - Colourful, vibrant and Christmas-themed: snow, lights and pines around the home square, which is called Christmas Village. Every valley section has its own theme and ground, so sections are easy to tell apart.
+- Santa's sleigh flies a lap around the lobby every 32 seconds, and five little trains share one closed railway around the big tree, the three snowmen and the tree in the square. `Controllers.Rides` moves them on each player's device. They have no collision, so they never block anyone. Every stop has a tiny station, and the trains go underground wherever the line meets the red path. The line itself is in `Shared.Logic.RailRoute`; if a stop changes, the rails, stations and tunnel mouths must be laid again and `RailRoute_Test` must still pass, which also checks that trains never meet.
+- The hills, stalls and board frames are built from Stud Pack V1 (Creator Store 128071741625902, by Gaelrivera135); its stud materials are in `MaterialService.StudPack`. Every hill is a cliff in its section's rock colour (chocolate in Candy Land, lava cracks in Volcano, ice at the North Pole) under an overhanging top, with snow along the edge except in Volcano and Outer Space. The stalls have candy-striped awnings, red for bats and green for selling, with snow and lights. The old hills and stalls are in `ServerStorage.MapBackup`.
 - Each section's 200 studs of hills and scenery are repeated five times, every second one turned around (`Decor.Farm`, `Farm2` to `Farm5`, and so on). `Controllers.Scenery` puts away what is more than about 2,000 studs from the camera. After changing a section's first stretch, its copies have to be made again.
 - Fog hides the end of the valley. The current section's name is at the top of the screen (hidden while a window is open), and distance is shown while the ball flies.
 - The plate is at the world origin. Balls fly toward -Z; the stables start at Z = 57.
-- Fire is cartoon-style: solid outlined shapes in flat colours, no smoke textures. Landings throw chunks of earth and leave a crater, which goes when that player hits their next ball, or after 25 seconds.
+- Fire is cartoon-style but layered: a soft glow, curved flames that run from a pale hot core to a deep edge in the player's own fire colour, then licks of flame, embers and a little smoke streaming off the back. It follows the ball: long and flat at full speed, short and standing up while the ball hangs in the air, with small bursts now and then. It must never cover the ball, also seen from behind. Landings throw chunks of earth and leave a crater, which goes when that player hits their next ball, or after 25 seconds.
 - Animals, eggs and effects are built from parts by code (`AnimalFactory`, `EggFactory`, `Flames`).
 - Every animal from Mythical up has a body and pose of its own, so it can be told by its outline alone; the others share a few body shapes. Divine ones have one large radiant feature, Celestial ones floating planets and stars, Secret ones are dark or ghostly with a broken outline, and Transcendent ones are the grandest. Limits at Normal size (blocks, longest side): Mythical 70 and 8 studs; Divine, Celestial and Secret 85 and 9; Transcendent 100 and 10. `AnimalBodies_Test` checks them.
 - The training camera looks down from close behind the batter, so everywhere the bat can reach fills the middle of the screen, with the machine at the top (`EYE` and `TARGET` in `Controllers.Trainer`).
@@ -260,7 +287,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 
 ## 9. IDs that must be added
 
-Any entry left at `0` means "not set up". Paths are in the Roblox place. The game pass and all developer products below have been created on sale with custom 512x512 icons (source PNGs in `icons/`) and wired in; the group reward's group ID is set; the name tags' one is still `0`.
+Any entry left at `0` means "not set up". Paths are in the Roblox place. The game pass and all developer products below have been created on sale and wired in, with custom 512x512 icons (source PNGs in `icons/`) for all but the season pass and the two skins; the group reward's group ID is set; the name tags' one is still `0`.
 
 Products and passes must be created in this experience: [Creator Dashboard](https://create.roblox.com/dashboard/creations) > Homerun for Egg > Monetization. IDs from another game won't work.
 
@@ -291,7 +318,7 @@ In `ReplicatedStorage.Shared.Config.Hud`, `Products.<key>.Id`.
 |---|---|---|---|
 | `x2Money` | 2x cash from hits and stable income, forever | 199 | `2130546346` |
 
-### Developer products, shop: 9
+### Developer products, shop: 12
 
 Same file and field as the game pass.
 
@@ -306,6 +333,9 @@ Same file and field as the game pass.
 | `Cash800K` | 800,000 cash | 399 | `3749451528` |
 | `Cash4M` | 4,000,000 cash | 1,199 | `3749451532` |
 | `Cash8M` | 8,000,000 cash | 1,999 | `3749451536` |
+| `SeasonPass` | the paid lane of the current season | 399 | `3749979566` |
+| `SkinReindeer` | the Reindeer bat skin | 149 | `3749979571` |
+| `SkinSanta` | the Santa bat skin | 249 | `3749979576` |
 
 The real price is the one set in the Creator Dashboard; `Price` in `Config.Hud` matches it and is shown until Roblox's product info loads (and on the right-side offer buttons).
 
@@ -348,7 +378,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 
 | Place in the game | Contents |
 |---|---|
-| `ReplicatedStorage.Shared.Config` | All balance numbers and content: `Tuning`, `Bats`, `Rarities`, `Zones`, `Eggs`, `Animals`, `Hud`, `Music`, `Worlds` |
+| `ReplicatedStorage.Shared.Config` | All balance numbers and content: `Tuning`, `Bats`, `Rarities`, `Zones`, `Eggs`, `Animals`, `Skins`, `Season`, `Hud`, `Music`, `Worlds` |
 | `ReplicatedStorage.Shared.Logic` | Rules without side effects, used by both sides: `HitMath`, `PowerBar`, `BallPath`, `RarityRoll`, `Dice`, `Hatch`, `HatchShow`, `NumberFormat`, `Training`, `Pitching`, `Stable`, ... |
 | `ReplicatedStorage.Shared.Net` | The one place where this game's remotes are named |
 | `ReplicatedStorage.Shared.AnimalFactory` | Builds any animal, with its size and mutation; holds the looks up to Legendary |
@@ -369,6 +399,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 | Change a number | Edit its `Config` module; formulas are in `Logic` |
 | Add animals | A line of exactly three names (60%, 30% and 10% class) under a rarity in `Config.Animals`, and their looks in `AnimalFactory`; from Mythical up, a body for each in that tier's module of `AnimalBodies` instead |
 | Add a bonus to luck, money or power | `Stats.register(...)` from a service |
+| Add a bat skin | An entry in `Config.Skins`; for Robux also a product in `Config.Hud`, for the pass also a tier in `Config.Season` |
 | Add a remote | Its name in `Net`; check every value and rate-limit it on the server |
 | Give a bat its own hit effect | A function under its ID in `LOOKS` of `Controllers.HitFx` |
 | Add a service or controller | A module with `start()`, and its name in that side's `Main`. Services using `Profile` callbacks come before `Profile` |
@@ -380,7 +411,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 
 Studio sessions don't save player progress, unless `ServerStorage` has the attribute `UseLiveSaves = true`, which writes to real players' records.
 
-**Studio chat commands:** `/power 500`, `/cash 5000` (or `1e256`), `/luck 50`, `/egg SpaceSecret`, `/animal Lion Giant Gold`, `/fill`, `/afk`.
+**Studio chat commands:** `/power 500`, `/cash 5000` (or `1e256`), `/luck 50`, `/egg SpaceSecret`, `/animal Lion Giant Gold`, `/fill`, `/afk`, `/points 50`, `/skin Santa`, `/season pass` (the paid lane for free), `/season reset`.
 
 ## 11. Rules for working on the game
 
@@ -390,6 +421,7 @@ Studio sessions don't save player progress, unless `ServerStorage` has the attri
 - Update the matching unit test with every change to a rule.
 - Keep the UIverse credit in the kits.
 - Update this document when the design changes.
+- AI assistants may always commit and push to this repo without asking first. They never credit an AI in commits, and never commit redeem codes or other secrets.
 
 ## 12. Decisions already made
 
@@ -413,7 +445,6 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 ## 13. Open points
 
 - The name tags' group ID in section 9.
-- The server size is still 60 players. With stables in rows of four, a smaller number probably fits better.
-- Never tested: real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
+- Never tested: the season pass and bat skins in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
 - Luck from distance was cut to a fifth on 2026-12-21, so the farthest hits give x21, the same as before the valley was made longer. How it plays is not tested yet.
-- The unit tests were run in Edit mode on 2026-12-22: 172 of 174 passed. The two in `Announce_Test` need a running game, so they still have to be run there.
+- The unit tests were run in Edit mode on 2026-12-22: 192 of 194 passed. The stables were rearranged after that, and only `StableMap_Test` was run again (it passed). The two in `Announce_Test` need a running game, and so does `FlightCamera_Test`, which was not counted. They still have to be run there.
