@@ -109,7 +109,7 @@ An event that doesn't apply is skipped, so without a companion the dice roll aft
 | Secret | x3.5 | | | | | | |
 | Transcendent | x4 | | | | | | |
 
-**Luck dice.** The bat's dice are thrown on screen and slam down one by one. Every face multiplies the luck shown above them: a 2 doubles it, a 6 makes it six times as much. A d6 is a golden cube, a d4 a blue pyramid that shows 1 to 4 and always comes last (`Shared.D4`). The die that lands shows only its front, square on. Spinning dice are 3D pictures, which look coarse; at rest, in the BAT tab and as little pictures they are drawn with plain interface shapes in the same colours and size (`makeFront` in `DiceRoll`, with `icons/triangle.png` for a d4), so they are sharp. The highest face burns gold. The server rolls them with the swing; the client only shows the result.
+**Luck dice.** The bat's dice are thrown on screen and slam down one by one. Every face multiplies the luck shown above them: a 2 doubles it, a 6 makes it six times as much. Dice are white cubes. **Gold dice never show a 1**: they roll 2 to 6, each as likely, always come last and throw gold sparks. The die that lands shows only its front, square on. Spinning dice are 3D pictures, which look coarse; at rest, in the BAT tab and as little pictures they are drawn with plain interface shapes in the same colours and size (`makeFront` in `DiceRoll`), so they are sharp. A 6 lights up. The server rolls them with the swing; the client only shows the result.
 
 ```
 dice luck = all faces multiplied together
@@ -153,7 +153,7 @@ Farm, Forest, Jungle, Savanna, Desert, Ocean, Candy Land, Volcano, North Pole, (
 
 The village stretch (9,000 to 10,000) has the North Pole's eggs. A ball that goes farther flies to the Moon, which is the tenth section: 10,000 to 100,000 studs.
 
-**Sections get harder and pay more.** In every next section all rarities above Common are 2 times as unlikely, and animals earn 4 times as much (`HARDER` and `PAYS` in `Config.Zones`). A d4 more is worth 2.5 times the luck on average and a d6 in its place another 1.4 times, and several bats come along within one area, so luck grows there too, not only the distance. An Uncommon is 1 in 20 on the Farm and 1 in 10,240 on the Moon; Common always starts at 1 in 3. Training boosts don't depend on the section. Animals remember the section of their egg (`from`); those hatched before this count as from the farthest section they live in.
+**Sections get harder and pay more.** In every next section all rarities above Common are 2 times as unlikely, and animals earn 4 times as much (`HARDER` and `PAYS` in `Config.Zones`). One more die is worth 3.5 times the luck on average and a die turned gold another 1.14 times, and several bats come along within one area, so luck grows there too, not only the distance. An Uncommon is 1 in 20 on the Farm and 1 in 10,240 on the Moon; Common always starts at 1 in 3. Training boosts don't depend on the section. Animals remember the section of their egg (`from`); those hatched before this count as from the farthest section they live in.
 
 What an average player hatches in each section, in the simulation of section 2:
 
@@ -164,7 +164,7 @@ What an average player hatches in each section, in the simulation of section 2:
 | Ocean | 4% | 14% | 32% | 29% | 15% | 6% |
 | The Moon | 3% | 11% | 30% | 35% | 17% | 5% |
 
-**The trip to the Moon** (`Journey.space`, `Controllers.SpaceTrip`). The ball flies over the whole valley and the village, then climbs while the whole sky darkens evenly to black and the stars come out. (Roblox's own nightfall goes from the top down and never below the horizon, so meanwhile `SpaceTrip` turns the haze black, which darkens the sky from the horizon up and hides the ground. Once all is black it exchanges the sky for a black one with stars and lifts the haze. No parts are used for it: walls around the camera could be seen as a box.) It is already in space when the camera pulls back to show the whole Earth. The ball swings round it and off in one bend that never turns the other way, past the camera, which turns after it; only then is the Moon there, with the ball on its way to it. The picture goes dark and gets light again over the Moon. The ball keeps its own fire and trail all the way, smaller next to the Earth and without lighting it up. It comes in 130 studs above the Moon, no higher than a ball flies, so that hills hide the edges, as fast as it left the Earth (about 890 to 1,390 studs a second) and with the lens as wide as it was then, and glides for 1.8 seconds, in which it can't fall. Only a ball that lands very near slows down in the glide. After that it falls as far as it was hit, in 1.9 to 6 seconds, and the counter, which stayed at 10,000 until then, runs on. From the last event in the air to the landing it takes about 15 to 16 seconds.
+**The trip to the Moon** (`Journey.space`, `Controllers.SpaceTrip`). The ball flies over the whole valley and the village, then climbs while the whole sky darkens evenly to black and the stars come out. (Roblox's own nightfall goes from the top down and never below the horizon, so meanwhile `SpaceTrip` turns the haze black, which darkens the sky from the horizon up and hides the ground. All light goes out too, also what shines back from the sky, so the ground is black by itself; a small lamp at the camera lights only the ball. Once all is black it exchanges the sky for a black one with stars and takes the haze away at once: haze takes its colour from a picture of the sky that is a moment old, and showed the ground as a blue box in front of the black. No parts are used for it: walls around the camera could be seen as a box.) It is already in space when the camera pulls back to show the whole Earth. The ball swings round it and off in one bend that never turns the other way, past the camera, which turns after it; only then is the Moon there, with the ball on its way to it. The picture goes dark and gets light again over the Moon. The ball keeps its own fire and trail all the way, smaller next to the Earth and without lighting it up. It comes in 130 studs above the Moon, no higher than a ball flies, so that hills hide the edges, as fast as it left the Earth (about 890 to 1,390 studs a second) and with the lens as wide as it was then, and glides for 1.8 seconds, in which it can't fall. Only a ball that lands very near slows down in the glide. After that it falls as far as it was hit, in 1.9 to 6 seconds, and the counter, which stayed at 10,000 until then, runs on. From the last event in the air to the landing it takes about 15 to 16 seconds.
 
 **The Moon** is one area for now, with an egg of every rarity standing along it as a placeholder. Its eggs hatch the space animals. It is a short scene of its own past the end of the valley, 18,000 studs long, where one stud counts for 5 (`Logic.Globe`). The Earth and the Moon are built from plain parts by `Controllers.SpaceMap`, on the player's own screen, the first time they are needed, and are only in the world while they can be seen.
 
@@ -232,7 +232,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 - Pays its animals' income every second while the owner is in the game.
 - An animal sells for 60 seconds of its income, from the Inventory or the Sell Animals booth.
 - The animals roam the stable, and everyone can see everyone's.
-- **Inventory** (button on the left, B, or Y on a gamepad): everything the player owns, in four tabs that work the same way: a grid, the chosen thing beside it, and a green tick on what is in use. PETS has every animal with its income and training boost, strongest first, choosing the companion, EQUIP BEST, selling (the next animal in line is chosen after it, `Logic.Choice`), more room, and two shortcuts, MY STABLE and GO HIT!, that take the player there at once. BAT has the dice and the skins of the bat in hand. Its skins, BALLS and TITLES show only what the player owns, to wear or take off.
+- **Inventory** (button on the left, B, or Y on a gamepad): everything the player owns, in four tabs that work the same way: a grid, the chosen thing beside it, and a green tick on what is in use. PETS has every animal with its income and training boost, strongest first, choosing the companion, EQUIP BEST, selling (the next animal in line is chosen after it, `Logic.Choice`), more room, and two shortcuts, MY STABLE and GO HIT!, that take the player there at once. BAT has the bat in hand with its dice, above its skins. Its skins, BALLS and TITLES show only what the player owns, to wear or take off.
 - **Sell Animals booth:** equal animals share a row, and one button sells all ordinary ones: Common and Uncommon animals of Normal size without a mutation.
 - Selling anything else asks SURE? first, in both places.
 
@@ -249,32 +249,32 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 
 ## 5. Bats and economy
 
-Bats are bought with cash at the Bat Shop booth. Each looks better, rolls better luck dice, has a slightly larger Perfect zone and holds its impact frame longer. The shop window draws the dice of every bat, and on the stall a d6 with their number lies on the counter under each one, with a d4 on top if the bat has one (`Bat Shop.Dice`; placed by hand, and `BatStall_Test` checks them against `Bats`).
+Bats are bought with cash at the Bat Shop booth. Each looks better, rolls better luck dice, has a slightly larger Perfect zone and holds its impact frame longer. The shop window draws the dice of every bat, and on the stall a white die with a gold one on top lies on the counter under each one, with the number of dice (`Bat Shop.Dice`; placed by hand, and `BatStall_Test` checks them against `Bats`).
 
-| Bat | Price | Dice | Best dice luck |
+| Bat | Price | Dice | Dice luck |
 |---|---|---|---|
-| Wooden | free | 1d6 + 1d4 | x24 |
-| Bamboo | 1,500 | 2d6 | x36 |
-| Maple | 25,000 | 2d6 + 1d4 | x144 |
-| Bone | 200,000 | 3d6 | x216 |
-| Fiberglass | 1,000,000 | 3d6 + 1d4 | x864 |
-| Aluminum | 3,500,000 | 4d6 | x1,296 |
-| Bronze | 11,000,000 | 4d6 + 1d4 | x5,184 |
-| Carbon | 32,000,000 | 5d6 | x7,776 |
-| Winter | 90,000,000 | 5d6 + 1d4 | x31,104 |
-| Candy | 250,000,000 | 6d6 | x46,656 |
-| Neon | 700,000,000 | 6d6 + 1d4 | x186,624 |
-| Golden | 1,800,000,000 | 7d6 | x279,936 |
-| Toxic | 4,500,000,000 | 7d6 + 1d4 | x1,119,744 |
-| Crystal | 11,000,000,000 | 8d6 | x1,679,616 |
-| Phantom | 26,000,000,000 | 8d6 + 1d4 | x6,718,464 |
-| Inferno | 60,000,000,000 | 9d6 | x10,077,696 |
-| Thunder | 140,000,000,000 | 9d6 + 1d4 | x40,310,784 |
-| Solar | 320,000,000,000 | 10d6 | x60,466,176 |
-| Galaxy | 750,000,000,000 | 10d6 + 1d4 | x241,864,704 |
-| Celestial | 1,800,000,000,000 | 11d6 | x362,797,056 |
+| Wooden | free | 2 | x1 to x36 |
+| Bamboo | 1,500 | 2, 1 gold | x2 to x36 |
+| Maple | 25,000 | 3, 1 gold | x2 to x216 |
+| Bone | 200,000 | 3, 2 gold | x4 to x216 |
+| Fiberglass | 1,000,000 | 4, 2 gold | x4 to x1,296 |
+| Aluminum | 3,500,000 | 4, 3 gold | x8 to x1,296 |
+| Bronze | 11,000,000 | 5, 3 gold | x8 to x7,776 |
+| Carbon | 32,000,000 | 5, 4 gold | x16 to x7,776 |
+| Winter | 90,000,000 | 6, 4 gold | x16 to x46,656 |
+| Candy | 250,000,000 | 6, 5 gold | x32 to x46,656 |
+| Neon | 700,000,000 | 7, 5 gold | x32 to x279,936 |
+| Golden | 1,800,000,000 | 7, 6 gold | x64 to x279,936 |
+| Toxic | 4,500,000,000 | 8, 6 gold | x64 to x1,679,616 |
+| Crystal | 11,000,000,000 | 8, 7 gold | x128 to x1,679,616 |
+| Phantom | 26,000,000,000 | 9, 7 gold | x128 to x10,077,696 |
+| Inferno | 60,000,000,000 | 9, 8 gold | x256 to x10,077,696 |
+| Thunder | 140,000,000,000 | 10, 8 gold | x256 to x60,466,176 |
+| Solar | 320,000,000,000 | 10, 9 gold | x512 to x60,466,176 |
+| Galaxy | 750,000,000,000 | 11, 9 gold | x512 to x362,797,056 |
+| Celestial | 1,800,000,000,000 | 11, 10 gold | x1,024 to x362,797,056 |
 
-**Every bat is one step better than the last:** it has a d4 more, or its d4 has become a d6. There are never jumps (`Shop_Test` checks it), so a new bat can only go at the end, or needs all the dice above it moved.
+**Every bat is one step better than the last:** by turns one of its dice turns gold, or it gets one more die. Gold dice add up; a bat never loses one. There are never jumps (`Shop_Test` checks it), so a new bat can only go at the end, or needs all the dice above it moved.
 
 **Bats come at an even pace,** whatever area the player is in: about every 5 to 15 minutes at first and every 10 to 35 later. In the simulation that was after 2, 7, 17, 30, 41, 55, 62, 84, 90, 115, 122, 148, 167, 180, 210, 238, 256, 289 and 307 minutes, with the Celestial Bat just after the first trip to the Moon. With prices this close together a lump of cash can pay for two: it happened about once per player, among all 19 bats. That is why the stable earns only 10% while away. Bats can be bought in any order.
 
@@ -360,7 +360,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 | Roles panel, if allowed | H | - | its button |
 
 - The look and the feel of the interface are in `DESIGN.md`, who it is for in `PRODUCT.md`. `Controllers.Ui` draws it, `Shared.Juice` makes every button lift, squash, spring and spark, and `Controllers.Timers` holds the text lines in the corner. A button with the attribute `Tempt` hops: use it only for something that can be taken or afforded now.
-- The two slots at the bottom show the bat in hand with its dice and the companion with its distance. The dice are drawn, not written. Pressing a slot opens that tab of the inventory. BAT has two sides: DICE, with the bat, its best and average luck and every die, and SKINS. Pressing a die shows it large with a button that is gray for now (UPGRADES SOON): upgrading dice is planned, but its rules aren't decided.
+- The two slots at the bottom show the bat in hand with its dice and the companion with its distance. The dice are drawn, not written. Pressing a slot opens that tab of the inventory. BAT shows the bat with its dice and the luck they give, above its skins. Dice can't be upgraded by themselves: better bats have better dice.
 - One window is open at a time. While one is open nothing counts as a swing and the HUD's buttons are hidden, and while batting the menus step aside. Screens shorter than 500 pixels (phones) get a tighter layout that keeps the thumbstick and jump button free.
 
 - Little arcs of lightning crackle over every pitching machine, more with each ball, and a yellow storm on the player's own at double speed (`Controllers.MachineSparks`).
@@ -583,6 +583,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - Never tested in a running game: everything in section 14.
 - The server size is 16 players.
 - The companion makes hits up to about 5.8 times as long, so a very lucky animal early on brings an area forward by a lot.
+- D4 dice and a window for upgrading single dice were dropped on 2026-12-22 for gold dice.
 - Selling dice separately from bats was tried and dropped on 2026-12-22: a better bat has better dice.
 - Still to be played: the trip to the Moon, the Moon, the camera behind the ball, the new flight speeds, and how much smoother the game runs with less scenery (frame rate was not measured).
 - The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there.
