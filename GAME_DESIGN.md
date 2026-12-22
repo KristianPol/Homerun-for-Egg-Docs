@@ -248,7 +248,7 @@ Bats are bought with cash at the Bat Shop booth. Each looks better, rolls better
 | Bat | Price | Dice | Best dice luck |
 |---|---|---|---|
 | Wooden | free | 1d6 + 1d4 | x24 |
-| Maple | 3,000 | 3d6 | x216 |
+| Maple | 1,500 | 3d6 | x216 |
 | Fiberglass | 85,000 | 3d6 + 1d4 | x864 |
 | Aluminum | 1,500,000 | 4d6 | x1,296 |
 | Bronze | 11,000,000 | 4d6 + 1d4 | x5,184 |
@@ -264,7 +264,7 @@ Bats are bought with cash at the Bat Shop booth. Each looks better, rolls better
 | Galaxy | 1,000,000,000,000 | 10d6 + 1d4 | x241,864,704 |
 | Celestial | 2,200,000,000,000 | 11d6 | x362,797,056 |
 
-**Bats come at an even pace,** whatever area the player is in: about every 10 minutes at first and every 20 to 45 later. In the simulation that was after 3, 11, 27, 45, 60, 80, 95, 120, 140, 165, 180, 230, 250, 295 and 325 minutes, with the Celestial Bat shortly after the first trip to the Moon. The prices are closer together for that, so a lump of cash can pay for two: it happened about once in every two players, among all 15 bats. That is why the stable earns only 10% while away. Bats can be bought in any order.
+**Bats come at an even pace,** whatever area the player is in: about every 10 minutes at first and every 20 to 45 later. In the simulation that was after 2, 10, 27, 45, 60, 85, 90, 120, 135, 160, 180, 225, 245, 290 and 320 minutes, with the Celestial Bat shortly after the first trip to the Moon. The prices are closer together for that, so a lump of cash can pay for two: it happened about once in every two players, among all 15 bats. That is why the stable earns only 10% while away. Bats can be bought in any order.
 
 **Cash comes from** hits, stable income, selling animals, rewards and Robux packs. **It is spent on** bats, machine levels and stable levels. The 2x Money pass doubles hits, stable income and what the stable earns while away, not sales or rewards.
 
@@ -560,7 +560,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - The name tags' group ID in section 9.
 - Never tested: the season pass with its boosts and bought tiers, bat skins, balls, titles and stable decorations in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
 - **Pace.** The times in section 2 are simulated, not played. The Moon has 5 hours of distance but no areas or bats of its own yet, and what comes after it isn't decided.
-- **Cash packs.** They give fixed amounts (24K to 8M) that were chosen for the old prices. 8M now buys the first four bats and nothing later.
+- **Cash packs.** They give fixed amounts (24K to 8M) that were chosen for the old prices. 8M now buys the first three bats and nothing later.
 - Never tested in a running game: everything in section 14.
 - The server size is 16 players.
 - The companion makes hits up to about 5.8 times as long, so a very lucky animal early on brings an area forward by a lot.
