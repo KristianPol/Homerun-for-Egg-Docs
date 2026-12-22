@@ -625,6 +625,8 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 
 **Aiming** (AIM in the book). A player can pick any section their best hit has reached, and hits that would go farther land in its far half. Without it the book can't be filled, because strong players always reach the Moon. A weaker bat finds more of the common animals. In the simulation 30 hours gave about 200 of the 222 animals with aiming, and about 30 without.
 
+**Hunting** (HUNT on every animal in the Index). One press makes hits land where that animal lives, if the player's best hit has reached it; otherwise the card says how far to hit first. An animal with several homes is hunted in the one with the best odds (`Aim.hunt`). The pill under the area's name shows what is hunted and where, or the section picked with AIM; its X makes hits go as far as they can again. A hunt for a new animal ends by itself once it hatches; one for an animal they already have goes on until they stop it. With strong dice hardly any Commons are left in a near section, so then the player is told to hold a weaker bat. Saved as `hunt` next to `aim`.
+
 **While away.** The stable earns 10% of its normal income for up to 8 hours, shown in a Welcome Back window. Less than 5 minutes away doesn't count, so neither does the move of idle players. The 2x Money pass and full book pages count; boosts, events and friends don't.
 
 **Server events.** Every 15 minutes, for 3 minutes, in turn: 2x Luck, 2x Training, 2x Cash, 5x mutation chance. They follow the clock, so every server has the same one. They multiply with a player's own boosts.
