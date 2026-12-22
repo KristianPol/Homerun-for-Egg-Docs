@@ -94,7 +94,7 @@ The times are from a simulation with the game's own modules: average timing, hal
 
 An event that doesn't apply is skipped, so without a companion the dice roll after the first half second. The path is a formula, so everybody sees the same ball and companion; the dice, glow, slow-motion colours and luck are only for the hitter.
 
-**Companion.** The player picks one of their animals in the Stable window; until then, or once it is sold, the strongest is used. It is already winding up with a copy of the player's bat as the ball arrives, and multiplies the distance, up to the end of the Moon. The ball then covers twice as much of its way in the half second to the dice (`BOOST` in `Journey`), with two shockwaves, sparks, a flare of its fire and a shake. Without animals there is no second hit, only the dice. The numbers are in `Config.Companions`, the rules in `Logic.Companion`, the show in `Controllers.CompanionHit`.
+**Companion.** The player picks one of their animals in the Inventory. The first one they get is used right away, and once a companion is sold the strongest takes its place. Otherwise it never changes by itself: hatching a stronger one asks SWITCH or KEEP, with the two side by side (`Controllers.CompanionAsk`), once for each animal. EQUIP BEST in the Inventory does it at any time. It is already winding up with a copy of the player's bat as the ball arrives, and multiplies the distance, up to the end of the Moon. The ball then covers twice as much of its way in the half second to the dice (`BOOST` in `Journey`), with two shockwaves, sparks, a flare of its fire and a shake. Without animals there is no second hit, only the dice. The numbers are in `Config.Companions`, the rules in `Logic.Companion`, the show in `Controllers.CompanionHit`.
 
 | Rarity | Distance | | Size | Distance | | Mutation | Distance |
 |---|---|---|---|---|---|---|---|
@@ -109,7 +109,7 @@ An event that doesn't apply is skipped, so without a companion the dice roll aft
 | Secret | x3.5 | | | | | | |
 | Transcendent | x4 | | | | | | |
 
-**Luck dice.** The bat's dice are thrown on screen and slam down one by one. Every face multiplies the luck shown above them: a 2 doubles it, a 6 makes it six times as much. A d6 is a golden cube, a d4 a blue pyramid that shows 1 to 4 and always comes last (`Shared.D4`). The highest face burns gold. The server rolls them with the swing; the client only shows the result.
+**Luck dice.** The bat's dice are thrown on screen and slam down one by one. Every face multiplies the luck shown above them: a 2 doubles it, a 6 makes it six times as much. A d6 is a golden cube, a d4 a blue pyramid that shows 1 to 4 and always comes last (`Shared.D4`). The die that lands is the same cube that was spinning, turned a little; it is never swapped for a flat picture. The highest face burns gold. The server rolls them with the swing; the client only shows the result.
 
 ```
 dice luck = all faces multiplied together
@@ -210,7 +210,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 | Diamond | 0.9% | x15 | x2.5 |
 | Rainbow | 0.1% | x50 | x4 |
 
-**The hatch.** There is no side panel: everything happens at the egg. It starts small and Common, "1 in 3", swells and pops into a larger, rarer egg, one rarity at a time, until it reaches the real one. If the animal inside is Big, Huge or Giant, the egg then keeps growing once for each of those sizes, with that size's odds. The text above it shows the chance of getting that far. What is inside was already rolled when the ball was hit.
+**The hatch.** There is no side panel: everything happens at the egg. It starts small and Common, "1 in 3", swells and pops into a larger, rarer egg, one rarity at a time, until it reaches the real one. If the animal inside is Big, Huge or Giant, the egg then keeps growing once for each of those sizes, and the number keeps growing with it: the odds of the rarity times those of the size. The final number is the chance of exactly this animal, everything multiplied: its rarity in that section, the animal within the egg, its size and its mutation (`Hatch.oneIn`), at luck 1 and rounded to four digits. The banner for rare finds shows the same number. Bigger is better, so never show the odds of one part alone. What is inside was already rolled when the ball was hit.
 
 - From the ball stopping to the end it takes about 3.4 seconds for a Common and 9 for a Transcendent, plus 0.75 for every size above Normal (`Logic.HatchShow`).
 - The player's own hatch has a camera of its own (`Controllers.RevealCamera`). It glides for the first rarities, cuts to a new angle at every jump from Legendary on, creeps in while the egg strains, and sweeps around the animal at the end. It never gives away what is still to come.
@@ -226,7 +226,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 - Pays its animals' income every second while the owner is in the game.
 - An animal sells for 60 seconds of its income, from the Inventory or the Sell Animals booth.
 - The animals roam the stable, and everyone can see everyone's.
-- **Inventory** (button on the left, B, or Y on a gamepad): everything the player owns, in four tabs that work the same way: a grid, the chosen thing beside it, and a green tick on what is in use. PETS has every animal with its income and training boost, strongest first, choosing the companion, selling (the next animal in line is chosen after it, `Logic.Choice`), more room, and two shortcuts, MY STABLE and GO HIT!, that take the player there at once. SKINS, BALLS and TITLES show only what the player owns, to wear or take off.
+- **Inventory** (button on the left, B, or Y on a gamepad): everything the player owns, in four tabs that work the same way: a grid, the chosen thing beside it, and a green tick on what is in use. PETS has every animal with its income and training boost, strongest first, choosing the companion, EQUIP BEST, selling (the next animal in line is chosen after it, `Logic.Choice`), more room, and two shortcuts, MY STABLE and GO HIT!, that take the player there at once. BAT has the dice and the skins of the bat in hand. Its skins, BALLS and TITLES show only what the player owns, to wear or take off.
 - **Sell Animals booth:** equal animals share a row, and one button sells all ordinary ones: Common and Uncommon animals of Normal size without a mutation.
 - Selling anything else asks SURE? first, in both places.
 
@@ -354,7 +354,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 | Roles panel, if allowed | H | - | its button |
 
 - The look and the feel of the interface are in `DESIGN.md`, who it is for in `PRODUCT.md`. `Controllers.Ui` draws it, `Shared.Juice` makes every button lift, squash, spring and spark, and `Controllers.Timers` holds the text lines in the corner. A button with the attribute `Tempt` hops: use it only for something that can be taken or afforded now.
-- The two slots at the bottom show the bat in hand with its dice and the companion with its distance. Pressing one opens that tab of the inventory.
+- The two slots at the bottom show the bat in hand with its dice and the companion with its distance. The dice are drawn, not written. Pressing a slot opens that tab of the inventory. BAT has two sides: DICE, with the bat, its best and average luck and every die, and SKINS. Pressing a die shows it large with a button that is gray for now (UPGRADES SOON): upgrading dice is planned, but its rules aren't decided.
 - One window is open at a time. While one is open nothing counts as a swing and the HUD's buttons are hidden, and while batting the menus step aside. Screens shorter than 500 pixels (phones) get a tighter layout that keeps the thumbstick and jump button free.
 
 - Little arcs of lightning crackle over every pitching machine, more with each ball, and a yellow storm on the player's own at double speed (`Controllers.MachineSparks`).
@@ -586,9 +586,9 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 
 **First visit.** A line under the area's name and an arrow lead through three steps: hit a ball, train to 40 power, buy the second bat. The steps are read from the profile (`Shared.Logic.Goals`), so nothing is saved for them. The offers, shop, daily, codes, wheel, playtime, pass and book buttons appear once the first animal has hatched.
 
-**Next goal.** After the guide the same line shows what the player is closest to: the next bat, machine level, stable level or section. When everything is bought, it is the page of the book closest to full.
+**Next goal.** After the guide the same slim pill shows what the player is closest to: the next bat, machine level, stable level or section. When everything is bought, it is the page of the Index closest to full. The progress fills the pill, and it turns green, with one pop, when the goal can be paid for. Pressing it shows the way with the arrow for 30 seconds, or opens the window it is about. Its X puts that goal away for the visit and all goals for 3 minutes; the steps of the first visit have no X.
 
-**Animal book** (Book button). All 222 animals, a page for every rarity. Missing ones are dark shapes with the section they live in. Animals hatched before the book existed count.
+**Animal book** (Index button; players only ever see the word Index, the code says Book). All 222 animals, a page for every rarity. Missing ones are dark shapes with the section they live in. Animals hatched before the book existed count.
 
 | Share of a page | Reward |
 |---|---|

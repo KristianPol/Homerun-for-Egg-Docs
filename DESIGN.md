@@ -57,9 +57,9 @@ Thick black outline, two-tone gradient, a small white glint, 512x512 (`icons/`).
 
 ## Layout
 
-- **Left, one column:** Gifts (rainbow edge, a clock or READY! over it), Shop, Inventory, Book. On a phone a 2x2 square at the top.
+- **Left, one column:** Gifts (rainbow edge, a clock or READY! over it), Shop, Inventory, Index, at 84% of their size. On a phone a 2x2 square at the top.
 - **Bottom left:** power, cash.
-- **Bottom centre:** the bat in hand with its dice, the companion with its distance.
-- **Top centre:** the area, the goal.
+- **Bottom centre:** the bat in hand with its dice drawn above it, the companion with its distance.
+- **Top centre:** the area's name inside Roblox's own top bar, under it the goal as one slim pill with an X. It pops once when it can be had and never hops.
 - **Right, from the top:** one offer, the season pass, invite and settings.
 - **Bottom right:** event, server goal and boosts as text. On a phone they are under the goal.
