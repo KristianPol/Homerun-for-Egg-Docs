@@ -2,7 +2,7 @@
 
 A Roblox simulator. Hit a baseball down a themed valley; where it stops, it turns into an egg that hatches an animal. Animals live in your stable, earn cash and make you train faster, so you hit farther and find rarer eggs.
 
-Snapshot of place version 110, 2026-12-22. The code lives only in the Roblox place, not in this repo. If this document and the place disagree, the place is right: fix the document.
+Snapshot of 2026-12-22. The code lives only in the Roblox place, not in this repo. If this document and the place disagree, the place is right: fix the document.
 
 **Contents**
 
@@ -19,6 +19,7 @@ Snapshot of place version 110, 2026-12-22. The code lives only in the Roblox pla
 11. [Rules for working on the game](#11-rules-for-working-on-the-game)
 12. [Decisions already made](#12-decisions-already-made)
 13. [Open points](#13-open-points)
+14. [Keeping players](#14-keeping-players)
 
 ## 1. Core loop
 
@@ -28,7 +29,9 @@ Snapshot of place version 110, 2026-12-22. The code lives only in the Roblox pla
 4. The egg hatches where the ball stopped. The animal goes to your stable and you get cash for the hit.
 5. Train at the pitching machine, buy a luckier bat, make room for more animals, and hit again.
 
-There are no rebirths, no trading, no offline earnings and no equipping of animals: every animal in the stable counts.
+There are no rebirths, no trading and no equipping of animals: every animal in the stable counts.
+
+**What brings players back and keeps them** is in [section 14](#14-keeping-players).
 
 ## 2. Hitting
 
@@ -39,10 +42,10 @@ There are no rebirths, no trading, no offline earnings and no equipping of anima
 **Luck dice.** While stepping up, the bat's dice are thrown on screen and slam down one by one, each multiplying the luck shown above them. Sixes burn gold. The server rolls them; the client only shows the result.
 
 ```
-dice luck = (all faces multiplied together)^0.5
+dice luck = all faces multiplied together
 ```
 
-The power is `diceTame` in `Tuning`: without it, eight sixes would give x1.68 million instead of x1,296. How many dice each bat rolls is in section 5.
+Eight sixes give x1,679,616. An earlier version took the square root of it (x1,296); whether the stronger dice stay is an open point (section 13). How many dice each bat rolls is in section 5.
 
 **Power bar.** The arrow travels up and down at 0.9 bar lengths per second. The best spot is the middle. If nobody stops it for two turns (up and back down twice, about 4.4 seconds), the bat swings by itself with the arrow at the bottom, in the red: a Weak hit.
 
@@ -88,7 +91,7 @@ Players start with 10 power. Ten times the power doubles the distance: 1,000 pow
 
 **On screen.** While the ball flies, the distance, the luck so far and the section it is over count along. Beating your own record shows NEW BEST!
 
-**Luck of a hit** = bat luck x (1 + distance x 0.002) x zone luck x dice luck.
+**Luck of a hit** = zone luck x dice luck, times boosts, events and admin luck. A bat's luck is in its dice, and distance doesn't add any.
 
 **Cash of a hit** = distance / 10 x income of the egg's rarity x money multiplier, at least 1.
 
@@ -164,7 +167,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 
 - Training runs by itself: a ball comes every second (`pitchEvery` in `Tuning`), the batter hits every one, and every one pays the full rate. There is nothing to time, so AFK training is possible on purpose.
 - Each ball arrives at a different spot, anywhere the bat can reach and a stretch further round than the last. The batter leans and reaches for it (`aim` in `BatPose`).
-- **2x circle.** Every 15 seconds a circle pops up somewhere on the screen for 4 seconds, with a ring closing in on it. Click or tap it, or press L1 on a gamepad, and the machine throws twice as fast for 3 seconds. The numbers are `boostGap`, `boostShown`, `boostLasts` and `boostSpeed` in `Tuning`.
+- **2x circle.** Every 5 seconds a circle pops up somewhere on the screen for 4 seconds, with a ring closing in on it. Click or tap it, or press L1 on a gamepad, and the machine throws twice as fast for 2 seconds. The numbers are `boostGap`, `boostShown`, `boostLasts` and `boostSpeed` in `Tuning`.
 - The full swing is the same animation as at the plate: a new swing for a bat is made once, in `BatPose`, and chosen in `fullSwing` of `Controllers.BatMotion`. It has to meet the ball where the current one does.
 - Roblox disconnects players after 20 idle minutes, and a game can't stop that. So after 17.5 idle minutes (`afkMove` in `Tuning`) the player is told and moved to another server of the game, where the idle time starts over. Their save goes with them, and if they were training they are put back on their own pad and train on. It retries until it works; if public servers keep refusing, they get a new server of their own, and players in a private server go back to it. Each move counts as a new visit, so playtime rewards start over, and admin luck is lost. `Services.Afk` and `Controllers.Afk`; `/afk` in Studio moves the player at once.
 - Full rate, per half second = `(floor(1.45^(level - 1)) + level - 1) * (1 + boosts of all animals in the stable)`, rounded. A ball pays twice that; parts of a power are carried over to the next ball.
@@ -173,22 +176,22 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 
 ## 5. Bats and economy
 
-Bats are bought with cash at the Bat Shop booth. Each looks better, is luckier, has a slightly larger Perfect zone and holds its impact frame longer. Better bats also roll more luck dice.
+Bats are bought with cash at the Bat Shop booth. Each looks better, rolls one more luck die, has a slightly larger Perfect zone and holds its impact frame longer.
 
-| Bat | Price | Luck | Dice | Best dice luck |
-|---|---|---|---|---|
-| Wooden | free | x1 | 2 | x6 |
-| Maple | 250 | x1.25 | 2 | x6 |
-| Aluminum | 1,500 | x1.5 | 3 | x14.7 |
-| Carbon | 8,000 | x2 | 3 | x14.7 |
-| Candy | 40,000 | x2.5 | 4 | x36 |
-| Golden | 200,000 | x3 | 5 | x88 |
-| Crystal | 1,000,000 | x4 | 5 | x88 |
-| Inferno | 6,000,000 | x5.5 | 6 | x216 |
-| Galaxy | 40,000,000 | x7.5 | 7 | x529 |
-| Celestial | 300,000,000 | x10 | 8 | x1,296 |
+| Bat | Price | Dice | Best dice luck |
+|---|---|---|---|
+| Wooden | free | 2 | x36 |
+| Maple | 250 | 3 | x216 |
+| Aluminum | 1,500 | 4 | x1,296 |
+| Carbon | 8,000 | 5 | x7,776 |
+| Candy | 40,000 | 6 | x46,656 |
+| Golden | 200,000 | 7 | x279,936 |
+| Crystal | 1,000,000 | 8 | x1,679,616 |
+| Inferno | 6,000,000 | 9 | x10,077,696 |
+| Galaxy | 40,000,000 | 10 | x60,466,176 |
+| Celestial | 300,000,000 | 11 | x362,797,056 |
 
-**Cash comes from** hits, stable income, selling animals, rewards and Robux packs. **It is spent on** bats, machine levels and stable levels. The 2x Money pass doubles hits and stable income, not sales or rewards.
+**Cash comes from** hits, stable income, selling animals, rewards and Robux packs. **It is spent on** bats, machine levels and stable levels. The 2x Money pass doubles hits, stable income and what the stable earns while away, not sales or rewards.
 
 **Limit.** Cash and power both stop at 10^300 (`most` in `Tuning`). Amounts are shortened with K, M, B, T, Qa, Qi, S, Sv, O, N, Dc (10^33), Udc, Ddc and so on, through Svqt (10^174), up to Nng (10^300). A number keeps about 15 digits, so adding something far smaller than that to a huge amount changes nothing. The Top Power and Top Money stores hold values above 10^15 as an exponent; only read them through `Leaderboards.unpack`.
 
@@ -222,7 +225,7 @@ All bats are built from the same named parts. `BatSkins.dress` recolours those a
 | Christmas Champion | title | free 30 |
 | Santa's Slugger | title | paid 28 |
 
-Everyone sees the ball a player hits; balls in training stay plain. Decorations each have a place of their own on the stable, so all of them show at once (`Shared.Decor` builds them; nothing collides). A title is a line above the name tag. Titles are fixed texts, never typed by players.
+Everyone sees the ball a player hits; balls in training stay plain. Decorations each have a place of their own on the stable, so all of them show at once (`Shared.Decor` builds them; nothing collides). A title is a line above the name tag. Titles are fixed texts, never typed by players. Ten more titles come from the animal book, one for every full page.
 
 ## 6. Rewards and shop window
 
@@ -298,7 +301,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 - For one player or everyone: give cash, set power, extra luck until they leave, give an animal, choose the next egg. Amounts can be typed as `5000`, `2.5m`, `3 Svqt`, `1e256` or `10^256`.
 - For one player: go to, bring, kick, ban for 1 day, 7 days or forever. Unban works by username.
 - Admins can't kick or ban each other.
-- **TEST tab,** for trying out features on one player at a time, in Studio and in the live game: hold or own any bat, wear or own any skin, choose the dice or the exact pet of the next hit, add season points, give every boost for 5 minutes, own every ball, title and decoration, open the paid lane, start one's own pass over, set the level of the pitching machine or the stable, 10 spins, make the daily and playtime rewards ready, fill the stable, and move to another server like an idle player. What it gives is real and is saved.
+- **TEST tab,** for trying out features on one player at a time, in Studio and in the live game: hold or own any bat, wear or own any skin, choose the dice or the exact pet of the next hit, add season points, give every boost for 5 minutes, own every ball, title and decoration, open the paid lane, start one's own pass over, set the level of the pitching machine or the stable, 10 spins, make the daily and playtime rewards ready, fill the stable, move to another server like an idle player, start the next server event for a minute, bring the server goal to its last hit, pretend 8 hours away, and fill a page of the book. What it gives is real and is saved.
 - Donation shows can be played from the TEST tab in Studio only, so real players never see a donation nobody made. An admin can only reset their own season pass, because a reset takes away a paid lane.
 - What the panel may ask for is in `Logic.Admin`; a new test tool needs a check there, an action in `Services.Admin` and a button in `Controllers.AdminPanel`.
 
@@ -472,5 +475,45 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 
 - The name tags' group ID in section 9.
 - Never tested: the season pass with its boosts and bought tiers, bat skins, balls, titles and stable decorations in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
-- Luck from distance was cut to a fifth on 2026-12-21, so the farthest hits give x21, the same as before the valley was made longer. How it plays is not tested yet.
-- The unit tests were run in Edit mode on 2026-12-22, after the season pass was expanded: all 230 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there.
+- **Pace.** With the current dice, a simulated player who hits once a minute, trains the rest and buys everything at once has every upgrade after 12 to 28 minutes. Real players are slower, but goals run out early. Softer dice or higher prices are to be decided after the team has played.
+- Never tested in a running game: everything in section 14.
+- The unit tests were run in Edit mode on 2026-12-22, after section 14 was built: all 246 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there.
+
+## 14. Keeping players
+
+**First visit.** A line under the area's name and an arrow lead through three steps: hit a ball, train to 40 power, buy the Maple bat. The steps are read from the profile (`Shared.Logic.Goals`), so nothing is saved for them. The offers, shop, daily, codes, wheel, playtime, pass and book buttons appear once the first animal has hatched.
+
+**Next goal.** After the guide the same line shows what the player is closest to: the next bat, machine level, stable level or section. When everything is bought, it is the page of the book closest to full.
+
+**Animal book** (Book button). All 222 animals, a page for every rarity. Missing ones are dark shapes with the section they live in. Animals hatched before the book existed count.
+
+| Share of a page | Reward |
+|---|---|
+| 25% | 2x Cash, 5 min |
+| 50% | 2x Training, 10 min |
+| 75% | 2x Luck, 10 min |
+| 100% | +5% cash and training for good, and a title |
+
+**Aiming** (AIM in the book). A player can pick any section their best hit has reached, and hits that would go farther land in its far half. Without it the book can't be filled, because strong players always reach Outer Space. A weaker bat finds more of the common animals. In the simulation 30 hours gave about 200 of the 222 animals with aiming, and about 30 without.
+
+**While away.** The stable earns 25% of its normal income for up to 8 hours, shown in a Welcome Back window. Less than 5 minutes away doesn't count, so neither does the move of idle players. The 2x Money pass and full book pages count; boosts, events and friends don't.
+
+**Server events.** Every 15 minutes, for 3 minutes, in turn: 2x Luck, 2x Training, 2x Cash, 5x mutation chance. They follow the clock, so every server has the same one. They multiply with a player's own boosts.
+
+**Server goal.** Everyone's hits fill one bar: 40 for every player there when it starts, less when players leave. Everyone with 3 hits or more gets 2x Cash for 5 minutes. The next one starts 5 minutes later.
+
+**Friends.** 10% more cash for each friend in the same server, up to 30%, and a button to invite them.
+
+**Measuring.** `Services.Analytics` sends the steps of the first visit, every new best bat and every new section to the Creator Dashboard (Analytics, Funnels and Custom events). Retention and session length are there already.
+
+| Part | Rules | Services | Screen |
+|---|---|---|---|
+| Guide and goals | `Shared.Logic.Goals` | - | `GoalLine` |
+| Book and aiming | `Shared.Logic.Book`, `Shared.Logic.Aim`, `Logic.Book` | `Book` | `BookMenu` |
+| While away | `Logic.Away` | `Away` | `WelcomeBack` |
+| Events, server goal | `Shared.Logic.Events`, `Logic.TeamGoal` | `Events` | `GoalLine` |
+| Friends | `Shared.Logic.Friends` | `Friends` | `GoalLine` |
+
+`Retention_Test` covers all of these rules.
+
+**Later:** Roblox notifications, such as "your stable is full". They need 100 visits, an API key and players of 13 or over who opted in.
