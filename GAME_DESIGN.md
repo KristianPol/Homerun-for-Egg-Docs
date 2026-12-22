@@ -55,13 +55,31 @@ There are no rebirths, no trading and no equipping of animals: every animal in t
 ```
 miss     = distance from the middle / 0.5        (0 to 1)
 strength = 0.15 + 0.85 * (1 - miss)^1.6
-distance = 126.5 * (power / 10)^0.3 * strength * carry * companion
+distance = reach(power) * strength * carry * companion
 carry    = random, 0.9 to 1.1
 ```
 
 Boosts are always shown to players as xN, never as a percentage (`NumberFormat.times`).
 
-Players start with 10 power. Ten times the power doubles the distance: 1,000 power gives about 500 studs, 100,000 power about 2,000, about 21 million power goes once around the Earth (10,000 studs) and about 46 billion reaches the far end of the Moon (100,000). A companion gets there with much less.
+Players start with 10 power, which reaches 126.5 studs. `reach` is a table of power and studs, `Config.Reach`: 15,000 power gives 600 studs, 500,000 gives 1,520, 14 million 2,520, 400 million 3,380 and 3 billion 36,500. A good companion makes that about three times as far, so 400 million power is about the start of the Moon.
+
+**Pace.** `Config.Reach` sets how long each area takes. The areas all stay 1,000 studs long; only the power needed for the next one grows, so each takes about 28% longer to reach than the one before. For a player who trains two minutes for every minute of hitting:
+
+| Area reached | Minutes since the last one | Total |
+|---|---|---|
+| Forest | 10 | 0:10 |
+| Jungle | 13 | 0:23 |
+| Savanna | 16 | 0:39 |
+| Desert | 21 | 1:01 |
+| Ocean | 27 | 1:28 |
+| Candy Land | 35 | 2:03 |
+| Volcano | 45 | 2:48 |
+| North Pole | 58 | 3:46 |
+| The Moon | 74 | 5:00 |
+
+On the Moon it is quick again: 10 minutes for the next 10,000 studs, then 28% longer for each 10,000 after that, and its far end after another 5 hours. New areas on the Moon should keep these times. The 28% follows from two choices: 10 minutes to the Forest and 5 hours to the Moon. Prices of bats, machine and stable were set for the same times.
+
+The times are from a simulation with the game's own modules: average timing, half of the 2x circles clicked, one-hour visits with a night between them, no Robux. In it the Moon came after 4 to 6 hours for different ways of playing (as much hitting as training, three times as much training, 2x Money, everything in one sitting). Real players need checking.
 
 **The impact frame.** The player's own hit is held for 0.5 seconds with the Wooden bat and 0.1 longer with each better one, up to 1.2 seconds for Inferno and Galaxy. Celestial has the longest, 1.3 seconds, and it is never more (`impact` in `Config.Bats`): the camera cuts to the batter (from further back the better the bat, as its effects are bigger), who follows through in slow motion (`creep` in `BatPose`) while the bat's own burst flies. The ball pops a little off the bat, already the way it is going to fly, and hangs there, the screen shakes slightly, and then the ball goes. The burst is bigger the better the hit. In training, every hit of the player's own gets a lighter one of 0.35 seconds: the camera leans in slightly. It is always over before the next ball is hit, also at double speed. Players with reduced motion get no close-up, shake or flash, and no hold in training.
 
@@ -76,7 +94,7 @@ Players start with 10 power. Ten times the power doubles the distance: 1,000 pow
 
 An event that doesn't apply is skipped, so without a companion the dice roll after the first half second. The path is a formula, so everybody sees the same ball and companion; the dice, glow, slow-motion colours and luck are only for the hitter.
 
-**Companion.** The player picks one of their animals in the Stable window; until then, or once it is sold, the strongest is used. It is already winding up with a copy of the player's bat as the ball arrives, and multiplies the distance, up to the end of the Moon. Without animals there is no second hit, only the dice. The numbers are in `Config.Companions`, the rules in `Logic.Companion`, the show in `Controllers.CompanionHit`.
+**Companion.** The player picks one of their animals in the Stable window; until then, or once it is sold, the strongest is used. It is already winding up with a copy of the player's bat as the ball arrives, and multiplies the distance, up to the end of the Moon. The ball then covers twice as much of its way in the half second to the dice (`BOOST` in `Journey`), with two shockwaves, sparks, a flare of its fire and a shake. Without animals there is no second hit, only the dice. The numbers are in `Config.Companions`, the rules in `Logic.Companion`, the show in `Controllers.CompanionHit`.
 
 | Rarity | Distance | | Size | Distance | | Mutation | Distance |
 |---|---|---|---|---|---|---|---|
@@ -97,7 +115,7 @@ An event that doesn't apply is skipped, so without a companion the dice roll aft
 dice luck = all faces multiplied together
 ```
 
-Eleven sixes, with the Celestial Bat, give x362,797,056. The numbers are meant to be huge; balancing them comes later. How many dice each bat rolls is in section 5.
+Eleven sixes, with the Celestial Bat, give x362,797,056. The numbers are meant to be huge. How many dice each bat rolls is in section 5.
 
 **The trail** (`Controllers.BallCharge`) grows along the way: two ribbons spiral behind the batter's hit, more in the colour of the animal's rarity after the companion's, and with every die it gets more ribbons, more speed and more light. From x1,000 dice luck it is a rainbow.
 
@@ -117,7 +135,7 @@ Eleven sixes, with the Celestial Bat, give x362,797,056. The numbers are meant t
 | 10M | pink, with rings |
 | 30M | rainbow, with rings |
 
-**The flight camera** (`Controllers.FlightCamera`) is always right behind the ball and a little above its path, so the fire and the trail stay under it. There is no circling and only one cut: for the last 0.85 seconds or more (a fifth of a long flight, 1.3 seconds on the Moon) it waits low on the ground where the ball comes down, looking back up at it, with a kick as it hits. The faster the ball, the farther back it is (17 to 32 studs) and the wider the lens. The lens also opens all the way from the last event to that cut: from about 75 to 113 degrees for the fastest. The picture shakes very slightly, and streaks of air rush past (`Controllers.SpeedLines`). Where the ball hangs in the air (`Logic.Journey`) it comes in close, and moves aside just enough to show the companion. The trail of the player's own ball ends before the camera. With reduced motion it stays behind the ball to the end, with the lens at 70 degrees and no shaking or streaks.
+**The flight camera** (`Controllers.FlightCamera`) is always right behind the ball and a little above its path, so the fire and the trail stay under it. There is no circling and only one cut: for the last 0.85 seconds or more (a fifth of a long flight, 1.3 seconds on the Moon) it waits low on the ground where the ball comes down, looking back up at it, with a kick as it hits. The faster the ball, the farther back it is (17 to 32 studs). The lens opens with every stud until 80% of the way (`OPENS_TO`), from about 70 to 114 degrees, so the ball seems to go faster and faster. After the companion's hit it is thrown 18 degrees wider for a moment while the ball gets 7 studs farther away. The picture shakes very slightly, and streaks of air rush past (`Controllers.SpeedLines`). Where the ball hangs in the air (`Logic.Journey`) it comes in close, and moves aside just enough to show the companion. The trail of the player's own ball ends before the camera. With reduced motion it stays behind the ball to the end, with the lens at 70 degrees and no shaking or streaks.
 
 **How fast it flies.** The farther a hit, the faster the ball: about 380 studs a second on average for 2,000 studs and 1,250 for 10,000. A ball for the Moon needs 6 seconds for the valley if it only just gets there, and 1.6 if it goes all the way to 100,000 (`SLOW` and `FAST` in `Logic.BallPath`).
 
@@ -135,7 +153,16 @@ Farm, Forest, Jungle, Savanna, Desert, Ocean, Candy Land, Volcano, North Pole, (
 
 The village stretch (9,000 to 10,000) has the North Pole's eggs. A ball that goes farther flies to the Moon, which is the tenth section: 10,000 to 100,000 studs.
 
-**Sections get harder and pay more.** In every next section all rarities above Common are 3 times as unlikely, which is about what one more luck die makes up for, and animals earn 4 times as much (`HARDER` and `PAYS` in `Config.Zones`). An Uncommon is 1 in 6 on the Farm and 1 in 118,098 on the Moon; Common always starts at 1 in 3. So good bats still find common eggs in far sections. Training boosts don't depend on the section. Animals remember the section of their egg (`from`); those hatched before this count as from the farthest section they live in.
+**Sections get harder and pay more.** In every next section all rarities above Common are 2 times as unlikely, and animals earn 4 times as much (`HARDER` and `PAYS` in `Config.Zones`). One more luck die is worth about 3 times the luck, so with the bat for a section the eggs get better the farther it is. An Uncommon is 1 in 20 on the Farm and 1 in 10,240 on the Moon; Common always starts at 1 in 3. Training boosts don't depend on the section. Animals remember the section of their egg (`from`); those hatched before this count as from the farthest section they live in.
+
+What an average player hatches in each section, in the simulation of section 2:
+
+| Section | Common | Uncommon | Rare | Epic | Legendary | Mythical or better |
+|---|---|---|---|---|---|---|
+| Farm | 17% | 44% | 32% | 6% | 0.9% | under 0.1% |
+| Jungle | 3% | 21% | 41% | 25% | 8% | 2% |
+| Ocean | 1% | 9% | 28% | 36% | 19% | 8% |
+| The Moon | 3% | 11% | 30% | 35% | 17% | 4% |
 
 **The trip to the Moon** (`Journey.space`, `Controllers.SpaceTrip`). The ball flies over the whole valley and the village, then climbs while the sky turns from day through sunset to stars. It is already in space when the camera pulls back to show the whole Earth. The ball swings round it and off in one bend that never turns the other way, past the camera, which turns after it; only then is the Moon there, with the ball on its way to it. The picture goes dark and gets light again over the Moon. The ball keeps its own fire and trail all the way, smaller next to the Earth and without lighting it up. It comes in 130 studs above the Moon, no higher than a ball flies, so that hills hide the edges, and glides for 1.8 seconds, the same for every hit, in which it can't fall. After that it falls as far as it was hit, in 1.9 to 6 seconds, and the counter, which stayed at 10,000 until then, runs on. From the last event in the air to the landing it takes about 15 to 16 seconds.
 
@@ -146,15 +173,15 @@ The section where the ball stops decides the egg's theme. Luck decides its rarit
 | Rarity | Chance on the Farm at luck 1 | Income per second on the Farm | Training boost | Animals |
 |---|---|---|---|---|
 | Common | the rest | 1 | 10% | 33 |
-| Uncommon | 1 in 6 | 4 | 20% | 33 |
-| Rare | 1 in 32 | 20 | 40% | 33 |
-| Epic | 1 in 200 | 90 | 80% | 33 |
-| Legendary | 1 in 1,000 | 400 | 150% | 24 |
-| Mythical | 1 in 5,000 | 2,000 | 300% | 30 |
-| Divine | 1 in 25,000 | 10,000 | 600% | 9 |
-| Celestial | 1 in 100,000 | 60,000 | 1,200% | 9 |
-| Secret | 1 in 1,000,000 | 400,000 | 2,500% | 9 |
-| Transcendent | 1 in 10,000,000 | 5,000,000 | 6,000% | 9 |
+| Uncommon | 1 in 20 | 4 | 20% | 33 |
+| Rare | 1 in 120 | 20 | 40% | 33 |
+| Epic | 1 in 1,000 | 90 | 80% | 33 |
+| Legendary | 1 in 8,000 | 400 | 150% | 24 |
+| Mythical | 1 in 60,000 | 2,000 | 300% | 30 |
+| Divine | 1 in 500,000 | 10,000 | 600% | 9 |
+| Celestial | 1 in 5,000,000 | 60,000 | 1,200% | 9 |
+| Secret | 1 in 50,000,000 | 400,000 | 2,500% | 9 |
+| Transcendent | 1 in 1,000,000,000 | 5,000,000 | 6,000% | 9 |
 
 Luck multiplies every chance except Common's. The rarest tiers are filled first, so high luck squeezes out the common end, which harder sections make up for.
 
@@ -195,7 +222,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 **Stable.** Every player gets one, around the open square behind the batting area: two on each side and four along the back, all facing the middle. Their places are in `StableMap`. There are eight, so a server holds 8 players; raising the server size means adding places first.
 
 - Holds 10 animals at level 1, and 2 more per level, up to 40 at level 16.
-- The next level costs `250 * 2.5^(level - 1)` cash.
+- The next level costs `400 * 6^(level - 1)` cash.
 - Pays its animals' income every second while the owner is in the game.
 - An animal sells for 60 seconds of its income, from the Inventory or the Sell Animals booth.
 - The animals roam the stable, and everyone can see everyone's.
@@ -211,7 +238,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 - The full swing is the same animation as at the plate: a new swing for a bat is made once, in `BatPose`, and chosen in `fullSwing` of `Controllers.BatMotion`. It has to meet the ball where the current one does.
 - Roblox disconnects players after 20 idle minutes, and a game can't stop that. So after 17.5 idle minutes (`afkMove` in `Tuning`) the player is told and moved to another server of the game, where the idle time starts over. Their save goes with them, and if they were training they are put back on their own pad and train on. It retries until it works; if public servers keep refusing, they get a new server of their own, and players in a private server go back to it. Each move counts as a new visit, so playtime rewards start over, and admin luck is lost. `Services.Afk` and `Controllers.Afk`; `/afk` in Studio moves the player at once.
 - Full rate, per half second = `(floor(1.45^(level - 1)) + level - 1) * (1 + boosts of all animals in the stable)`, rounded. A ball pays twice that; parts of a power are carried over to the next ball.
-- 20 levels. The next one costs `100 * 2.2^(level - 1)` cash, bought on the sign beside the machine.
+- 20 levels. The next one costs `150 * 4.4^(level - 1)` cash, bought on the sign beside the machine.
 - The machine changes its look every 4 levels.
 
 ## 5. Bats and economy
@@ -221,15 +248,17 @@ Bats are bought with cash at the Bat Shop booth. Each looks better, rolls one mo
 | Bat | Price | Dice | Best dice luck |
 |---|---|---|---|
 | Wooden | free | 2 | x36 |
-| Maple | 250 | 3 | x216 |
-| Aluminum | 1,500 | 4 | x1,296 |
-| Carbon | 8,000 | 5 | x7,776 |
-| Candy | 40,000 | 6 | x46,656 |
-| Golden | 200,000 | 7 | x279,936 |
-| Crystal | 1,000,000 | 8 | x1,679,616 |
-| Inferno | 6,000,000 | 9 | x10,077,696 |
-| Galaxy | 40,000,000 | 10 | x60,466,176 |
-| Celestial | 300,000,000 | 11 | x362,797,056 |
+| Maple | 3,000 | 3 | x216 |
+| Aluminum | 100,000 | 4 | x1,296 |
+| Carbon | 1,500,000 | 5 | x7,776 |
+| Candy | 20,000,000 | 6 | x46,656 |
+| Golden | 250,000,000 | 7 | x279,936 |
+| Crystal | 3,000,000,000 | 8 | x1,679,616 |
+| Inferno | 35,000,000,000 | 9 | x10,077,696 |
+| Galaxy | 400,000,000,000 | 10 | x60,466,176 |
+| Celestial | 4,000,000,000,000 | 11 | x362,797,056 |
+
+**Bats are spaced out** so that none is skipped by accident: in the simulation they come after about 2, 10, 25, 45, 60, 105, 120, 180 and 300 minutes, the Celestial Bat about when the player reaches the Moon. Two within a minute of each other happened to about 1 player in 10. Bats can still be bought in any order.
 
 **Cash comes from** hits, stable income, selling animals, rewards and Robux packs. **It is spent on** bats, machine levels and stable levels. The 2x Money pass doubles hits, stable income and what the stable earns while away, not sales or rewards.
 
@@ -283,11 +312,13 @@ Everyone sees the ball a player hits; balls in training stay plain. Decorations 
 
 The HUD windows come from the UIverse kits, connected to this game's own server code.
 
-- **Daily:** seven days, then it starts over: 1K cash, 1 spin, 10K, 2 spins, 50K, 3 spins, 250K.
-- **Playtime**, counted per visit: 5 min 1K, 15 min 5K, 30 min 1 spin, 60 min 25K, 90 min 2 spins, 120 min 100K, 180 min 500K.
-- **Lucky wheel:** 100 cash 30%, 1K 30%, 10K 24%, 100K 12%, 150K 4%. New players start with 1 spin, and everyone gets a free one every 30 minutes. The wheel picture and the odds shown in the shop must match `Config.Hud.Wheel`.
+**Cash rewards grow with the player.** Daily, playtime, wheel, group and code cash is worth some minutes of what the player's own stable makes, without a running boost, and has a small minimum (`Seconds` and `Cash` in `Config.Hud`, worked out in `Logic.Worth`, as in the season pass). The windows show the player's own amounts. Cash packs for Robux are fixed.
+
+- **Daily:** seven days, then it starts over: 2 minutes of cash, 1 spin, 4 minutes, 2 spins, 8 minutes, 3 spins, 20 minutes.
+- **Playtime**, counted per visit: 5 min gives 1 minute of cash, 15 min 2 minutes, 30 min 1 spin, 60 min 4 minutes, 90 min 2 spins, 120 min 6 minutes, 180 min 10 minutes.
+- **Lucky wheel:** 30 seconds of cash 30%, 1 minute 30%, 3 minutes 24%, 10 minutes 12%, 30 minutes 4%. New players start with 1 spin, and everyone gets a free one every 30 minutes. The odds shown in the shop must match the weights in `Config.Hud.Wheel`; the amounts are filled in.
 - **Codes:** one use per player. They are kept only on the server, in `CODES` at the top of `Services.Rewards`. Never copy them into this repo or a shared module.
-- **Group reward:** 10K cash and 3 spins, once, for members of Eggsplosions Group. Players who aren't in it get Roblox's join prompt and the reward right after joining; a join request that has to be accepted gets a message to come back later. The server checks membership itself.
+- **Group reward:** 10 minutes of cash and 3 spins, once, for members of Eggsplosions Group. Players who aren't in it get Roblox's join prompt and the reward right after joining; a join request that has to be accepted gets a message to come back later. The server checks membership itself.
 - **Top Power and Top Money boards:** the ten best players of the whole game, in the home square. Players in the server are up to date within 5 seconds; everybody else is stored and read every 2 minutes. The player list shows cash and power too. In Studio the boards only show players who are there.
 - **Top Donators board:** Robux donations in eight tiers, ranked E to SSS.
 - **Donation shows,** seen by the whole server and bigger with the amount: every donation drops a crate by parachute with the donor's picture, 500 Robux adds a blimp and confetti, 1,000 a rocket and fireworks, 10,000 a falling meteor.
@@ -472,6 +503,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 | Add a bat skin | An entry in `Config.Skins`; for Robux also a product in `Config.Hud`, for the pass also a tier in `Config.Season` |
 | Add a remote | Its name in `Net`; check every value and rate-limit it on the server |
 | Make sections harder or pay more | `HARDER` and `PAYS` in `Config.Zones` |
+| Change how long areas take | `Config.Reach`, and the prices in `Config.Bats`, `Logic.Training` and `Logic.Stable` with it |
 | Add something that happens to the ball in the air | `Journey.events` in `Logic.Journey`; show it with `Flight.onEvent` |
 | Give a bat its own hit effect | A function under its ID in `LOOKS` of `Controllers.HitFx` |
 | Add a service or controller | A module with `start()`, and its name in that side's `Main`. Services using `Profile` callbacks come before `Profile` |
@@ -483,7 +515,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 
 Studio sessions don't save player progress, unless `ServerStorage` has the attribute `UseLiveSaves = true`, which writes to real players' records.
 
-**Studio chat commands:** `/power 500`, `/cash 5000` (or `1e256`), `/luck 50`, `/egg SpaceSecret`, `/animal Lion Giant Gold`, `/fill`, `/afk`, `/points 50`, `/skin Santa`, `/season pass` (the paid lane for free), `/season reset`.
+**Studio chat commands:** `/power 500`, `/cash 5000` (or `1e256`), `/luck 50`, `/egg SpaceSecret`, `/animal Lion Giant Gold`, `/fill`, `/afk`, `/points 50`, `/skin Santa`, `/season pass` (the paid lane for free), `/season reset`, `/restart` (shows the window that offers to start over).
 
 ## 11. Rules for working on the game
 
@@ -520,15 +552,18 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 
 - The name tags' group ID in section 9.
 - Never tested: the season pass with its boosts and bought tiers, bat skins, balls, titles and stable decorations in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
-- **Pace.** With the current dice, a simulated player who hits once a minute, trains the rest and buys everything at once has every upgrade after 12 to 28 minutes. Real players are slower, but goals run out early. Softer dice or higher prices are to be decided after the team has played.
+- **Pace.** The times in section 2 are simulated, not played. The Moon has 5 hours of distance but no areas or bats of its own yet, and what comes after it isn't decided.
+- **Cash packs.** They give fixed amounts (24K to 8M) that were chosen for the old prices. 8M now buys the first three bats and nothing later.
 - Never tested in a running game: everything in section 14.
 - The server size is 16 players.
-- The companion makes hits up to about 5.8 times as long, and the dice multiply luck by up to 363 million, so good bats get the rarest eggs almost every time in near sections. Farther sections make up for it, but bat, machine and stable prices are unchanged and probably too low for what the Moon pays.
+- The companion makes hits up to about 5.8 times as long, so a very lucky animal early on brings an area forward by a lot.
 - Selling dice separately from bats was tried and dropped on 2026-12-22: a better bat is more dice.
 - Still to be played: the trip to the Moon, the Moon, the camera behind the ball, the new flight speeds, and how much smoother the game runs with less scenery (frame rate was not measured).
 - The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there.
 
 ## 14. Keeping players
+
+**Old saves.** Players whose save is from before the longer pace are asked once, as they join, whether to start over or keep everything (`Logic.Restart`, `Controllers.Restart`). Starting over takes two presses and resets power, cash (bought cash too), bats, animals, machine, stable and distance records. Passes, skins, looks, the season pass, the animal book, spins and boosts stay. Closing the window without choosing asks again next time.
 
 **First visit.** A line under the area's name and an arrow lead through three steps: hit a ball, train to 40 power, buy the Maple bat. The steps are read from the profile (`Shared.Logic.Goals`), so nothing is saved for them. The offers, shop, daily, codes, wheel, playtime, pass and book buttons appear once the first animal has hatched.
 
