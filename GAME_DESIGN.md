@@ -154,9 +154,9 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 - Holds 10 animals at level 1, and 2 more per level, up to 40 at level 16.
 - The next level costs `250 * 2.5^(level - 1)` cash.
 - Pays its animals' income every second while the owner is in the game.
-- An animal sells for 60 seconds of its income, from the Stable window or the Sell Animals booth.
+- An animal sells for 60 seconds of its income, from the Inventory or the Sell Animals booth.
 - The animals roam the stable, and everyone can see everyone's.
-- **Stable window** (button on the left, B, or Y on a gamepad): every animal with its income and training boost, strongest first, selling, more room, and two shortcuts, MY STABLE and GO HIT!, that take the player there at once.
+- **Inventory** (button on the left, B, or Y on a gamepad): everything the player owns, in four tabs that work the same way: a grid, the chosen thing beside it, and a green tick on what is in use. PETS has every animal with its income and training boost, strongest first, choosing the companion, selling, more room, and two shortcuts, MY STABLE and GO HIT!, that take the player there at once. SKINS, BALLS and TITLES show only what the player owns, to wear or take off.
 - **Sell Animals booth:** equal animals share a row, and one button sells all ordinary ones: Common and Uncommon animals of Normal size without a mutation.
 - Selling anything else asks SURE? first, in both places.
 
@@ -192,7 +192,7 @@ Bats are bought with cash at the Bat Shop booth. Each looks better, is luckier, 
 
 **Limit.** Cash and power both stop at 10^300 (`most` in `Tuning`). Amounts are shortened with K, M, B, T, Qa, Qi, S, Sv, O, N, Dc (10^33), Udc, Ddc and so on, through Svqt (10^174), up to Nng (10^300). A number keeps about 15 digits, so adding something far smaller than that to a huge amount changes nothing. The Top Power and Top Money stores hold values above 10^15 as an exponent; only read them through `Leaderboards.unpack`.
 
-**Bat skins.** A skin changes how a bat looks and nothing else. Every skin fits every bat, one is worn at a time, and everyone sees it. The SKINS button at the top of the screen opens what a player owns, to change between from anywhere: bat skins, balls and titles. The SKINS tab of the Bat Shop shows every skin, their own first, and is where they are bought. A new one is put on straight away.
+**Bat skins.** A skin changes how a bat looks and nothing else. Every skin fits every bat, one is worn at a time, and everyone sees it. The Inventory is where a player changes between the ones they own, from anywhere. The SKINS tab of the Bat Shop shows every skin, their own first, and is where they are bought. A new one is put on straight away.
 
 | Skin | From |
 |---|---|
@@ -226,7 +226,7 @@ Everyone sees the ball a player hits; balls in training stay plain. Decorations 
 
 ## 6. Rewards and shop window
 
-**Season pass** (Pass button, top left). 30 tiers with a free and a paid lane. The first season, Christmas, runs from 22 December 2026 to 22 January 2027, midnight UTC. All of it is in `Config.Season`.
+**Season pass** (Pass button, top left). 30 tiers with a free and a paid lane. The first season, Christmas, runs from 22 December 2026 to 22 January 2027, midnight UTC. All of it is in `Config.Season`. The window's Christmas look (snow, lights, candy stripes, colours) is in `Controllers.PassTheme`; a new season needs its own.
 
 - **Points** come only from quests. Everyone starts at tier 1, so its reward can be claimed right away. Tiers 2 to 5 cost 5 points each, then 8, 11, 14, 17 and 20 for each next five: 370 in total.
 - **Quests** are the same for everyone and pay by themselves: 1 hourly (2 points), 3 daily (3 each, new at 00:00 UTC), 3 weekly (15 each, new on Monday) and 5 for the whole season (8 each, done once). They ask for hits, Perfect hits, rarities, sizes, mutations, 2x circles or sales, or two of those at once. Standing at the pitching machine alone never counts, and nothing depends on distance or cash. Every daily, weekly and season quest together reaches tier 30 in about 21 days.
@@ -260,7 +260,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 |---|---|---|---|
 | Swing | left click or E | R2 | tap |
 | Leave the plate or training | move | move | move |
-| Stable window | B | Y | button |
+| Inventory | B | Y | button |
 | 2x circle | click it | L1 | tap it |
 | Close a window | its X | B | its X |
 | Roles panel, if allowed | H | - | its button |
