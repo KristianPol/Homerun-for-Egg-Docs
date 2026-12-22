@@ -109,7 +109,7 @@ An event that doesn't apply is skipped, so without a companion the dice roll aft
 | Secret | x3.5 | | | | | | |
 | Transcendent | x4 | | | | | | |
 
-**Luck dice.** The bat's dice are thrown on screen and slam down one by one. Every face multiplies the luck shown above them: a 2 doubles it, a 6 makes it six times as much. A d6 is a golden cube, a d4 a blue pyramid that shows 1 to 4 and always comes last (`Shared.D4`). The die that lands is the same cube that was spinning, seen square on so that only its front shows, also in the BAT tab. The highest face burns gold. The server rolls them with the swing; the client only shows the result.
+**Luck dice.** The bat's dice are thrown on screen and slam down one by one. Every face multiplies the luck shown above them: a 2 doubles it, a 6 makes it six times as much. A d6 is a golden cube, a d4 a blue pyramid that shows 1 to 4 and always comes last (`Shared.D4`). The die that lands shows only its front, square on. Spinning dice are 3D pictures, which look coarse; at rest, in the BAT tab and as little pictures they are drawn with plain interface shapes in the same colours and size (`makeFront` in `DiceRoll`, with `icons/triangle.png` for a d4), so they are sharp. The highest face burns gold. The server rolls them with the swing; the client only shows the result.
 
 ```
 dice luck = all faces multiplied together
