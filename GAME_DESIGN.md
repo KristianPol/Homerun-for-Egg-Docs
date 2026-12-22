@@ -358,7 +358,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 - One window is open at a time. While one is open nothing counts as a swing and the HUD's buttons are hidden, and while batting the menus step aside. Screens shorter than 500 pixels (phones) get a tighter layout that keeps the thumbstick and jump button free.
 
 - Little arcs of lightning crackle over every pitching machine, more with each ball, and a yellow storm on the player's own at double speed (`Controllers.MachineSparks`).
-- Every message to players uses one banner at the top of the screen, in front of all windows: red when something is refused, green when it worked. Client code calls `Ui.toast(text, bad)`; the kits fire `MainHUD.ShowToast`.
+- Every message to players uses one banner at the top of the screen, in front of all windows but always under the goal, never over it (`Shared.TopRow` says how much of the top is taken; the banner of a rare find uses it too): red when something is refused, green when it worked. Client code calls `Ui.toast(text, bad)`; the kits fire `MainHUD.ShowToast`.
 - Spending cash makes no sound of its own; only gains do.
 - Colourful, vibrant and Christmas-themed: snow, lights and pines around the home square, which is called Christmas Village. Every valley section has its own theme and ground, so sections are easy to tell apart.
 - The hills around Christmas Village carry 26 little snowy houses with lit windows, fairy lights and smoking chimneys, plus Santa's workshop and the igloo; two hill sections on each side are turned to close off the back. The houses are in `Surroundings.VillageHouses` and have no collision. The lobby from before it was made smaller is in `ServerStorage.LobbyBackup2`.
