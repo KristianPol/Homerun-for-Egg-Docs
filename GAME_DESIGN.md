@@ -311,6 +311,7 @@ Bats are bought with cash at the Bat Shop booth. Each looks better, rolls better
 | Gift Wrap | season pass, paid lane, tier 1 |
 | Northern Lights | season pass, paid lane, tier 15 |
 | Christmas Star | season pass, paid lane, tier 30 |
+| Black Hole | only the lucky wheel, 1% |
 
 All bats are built from the same named parts. `BatSkins.dress` recolours those and adds up to 12 small pieces, listed in `Config.Skins`. The bat keeps its own hit effect.
 
@@ -377,7 +378,7 @@ The HUD windows come from the UIverse kits, connected to this game's own server 
 
 - **Daily:** seven days, then it starts over: 2 minutes of cash, 1 spin, 4 minutes, 2 spins, 8 minutes, 3 spins, 20 minutes.
 - **Playtime**, counted per visit: 5 min gives 1 minute of cash, 15 min 2 minutes, 30 min 1 spin, 60 min 4 minutes, 90 min 2 spins, 120 min 6 minutes, 180 min 10 minutes.
-- **Lucky wheel:** 30 seconds of cash 30%, 1 minute 30%, 3 minutes 24%, 10 minutes 12%, 30 minutes 4%. New players start with 1 spin, and everyone gets a free one every 30 minutes. The odds shown in the shop must match the weights in `Config.Hud.Wheel`; the amounts are filled in.
+- **Lucky wheel:** the Black Hole bat skin 1%, 30 minutes of cash 4%, 10 minutes 12%, 3 minutes 24%, 1 minute 30%, 30 seconds 29%. Who has the skin already gets 30 minutes of cash for its slice instead, and sees that in the shop. New players start with 1 spin, and everyone gets a free one every 30 minutes. Every slice is as wide as its chance and shows it (`Logic.Wheel`); the wheel and the shop read odds and amounts from `Config.Hud.Wheel`. The wheel itself is a picture drawn for these weights: after changing one, draw a new one with `tools/draw_wheel.py`, whose top says what else to do. A test fails until that is done.
 - **Codes:** one use per player. They are kept only on the server, in `CODES` at the top of `Services.Rewards`. Never copy them into this repo or a shared module.
 - **Group reward:** 10 minutes of cash and 3 spins, once, for members of Eggsplosions Group. Players who aren't in it get Roblox's join prompt and the reward right after joining; a join request that has to be accepted gets a message to come back later. The server checks membership itself.
 - **Top Power and Top Money boards:** the ten best players of the whole game, in the home square. Players in the server are up to date within 5 seconds; everybody else is stored and read every 2 minutes. The player list shows cash and power too. In Studio the boards only show players who are there.
@@ -572,7 +573,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 | Change a number | Edit its `Config` module; formulas are in `Logic` |
 | Add animals | A line of exactly three names (60%, 30% and 10% class) under a rarity in `Config.Animals`, and a body for each in the section's or tier's module of `AnimalBodies`. The ID is the name without spaces and is saved with every animal, so to rename one keep its old ID in brackets: `Lava Lamp (LavaFox)` |
 | Add a bonus to luck, money or power | `Stats.register(...)` from a service |
-| Add a bat skin | An entry in `Config.Skins`; for Robux also a product in `Config.Hud`, for the pass also a tier in `Config.Season` |
+| Add a bat skin | An entry in `Config.Skins`; for Robux also a product in `Config.Hud`, for the wheel a slice there, for the pass also a tier in `Config.Season` |
 | Add a stable skin | A model in `Assets.Stables` in stable space, with the attributes of the others, and an entry with the same ID in `Config.Looks`: `Robux` with a product in `Config.Hud` and a card in `MainHUD.ShopMenu` (`Controllers.StableShop` draws its picture), or a tier in `Config.Season`. `StableSkins_Test` checks that it stays on its plot and leaves the gate open. To make it move, add a folder `Live` with a Model for each joint and a module of the same name in `Shared.StableRig` |
 | Add a remote | Its name in `Net`; check every value and rate-limit it on the server |
 | Make sections harder or pay more | `HARDER` and `PAYS` in `Config.Zones` |
