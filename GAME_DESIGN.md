@@ -196,16 +196,16 @@ The world is a globe that looks flat. The valley goes once around the Earth in 1
 | Trip | Seconds | When | What is seen |
 |---|---|---|---|
 | Moon | 6 | first hit of a visit that gets to space | the ball swings round the Earth, past a satellite and an astronaut, gathers light, is slung off through the rocks, and reaches the Moon |
-| Core | 6 | first hit of a visit that gets to a planet | it dives through the cracked Moon into its core, all goes white, the Moon blows up, and the planets go by from Mercury on, without the Earth, until its own |
+| Core | 6 | first hit of a visit that gets to the planets | out of the white light of the core, the Moon is seen from outside as it trembles and blows up; the ball shoots out of it, all seven planets lie ahead in order from Mercury on, without the Earth, and it comes down at Mercury |
 | Hop | 1.7 | every other time | a jump through streaks of light |
 
-A first hit straight to a planet shows the first two, 12 seconds. `SpaceStage` draws the first, `CoreStage` the other two.
+**No stage is skipped.** A ball for the planets flies over the whole valley, takes the trip to the Moon (or a hop), races over all nine Moon areas in 4.6 seconds and into the glowing core at the end of them (all goes white), takes the trip out of the core (or a hop), and then flies along the planets from Mercury on until it lands. That takes about 20 seconds with two hops and up to 31 with both long trips. `SpaceStage` draws the first trip, `CoreStage` the other two; `Journey.voyage`, `Journey.world` and `Journey.stretch` say where the ball is when.
 
 **Leaving the Earth.** The ball flies over the whole valley and the village, then climbs while the sky darkens evenly to black and the stars come out. First, still by day, the haze closes until the ground looks just like the sky, then `Scenery.hide` puts the valley away unseen, and only then it gets dark. The ground has to be gone: haze in front of things takes its colour from a picture of the sky that is a moment old, so it would show as a blue box in front of the black. All of this is only on the screen of the player whose ball it is. After the trip the ball comes in 130 studs above the ground, glides for 1.8 seconds and falls as far as it was hit, in 1.9 to 6 seconds, while the counter runs on.
 
-**Places in space.** They are short scenes of their own past the end of the valley, one at a time, on the player's own screen, in the same stretch of the world (`Logic.Globe`). One stud counts for 5 on the Moon and for 10 on a planet. `Controllers.SpaceScenes` builds the one the ball goes to, with small things only near where it lands; how they look is in `MoonAreas` and `PlanetAreas`. Everything is built from plain parts (`SpaceMap`).
+**Two worlds in space.** The Moon and the solar system are each one continuous world like the valley (`Logic.Globe`), past its end, one shown at a time, on the player's own screen. One stud counts for 5 on the Moon and for 40 along the planets: each planet is 2,500 studs long, and between two of them is a gap of 250 with broken edges and loose rocks, so the next one is seen ahead. `Controllers.SpaceScenes` builds a world the first time it is needed and keeps it, with small things only near where the ball lands; the air changes from planet to planet as the camera passes. How they look is in `MoonAreas` and `PlanetAreas`. Everything is built from plain parts (`SpaceMap`).
 
-| Place | Feel |
+| Planet | Feel |
 |---|---|
 | Mercury, Mars, Saturn | clear, under a night sky with stars |
 | Venus, Jupiter, Uranus, Neptune | thick coloured fog, with a dome of the same colour round the camera because the sky ignores fog; Jupiter is the gassiest |
@@ -674,7 +674,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - The name tags' group ID in section 9.
 - Never tested: the season pass with its boosts and bought tiers, bat skins, balls, titles, stable decorations and stable skins in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
 - **Pace.** The times in section 2 are simulated, not played.
-- **Space, never played:** the nine Moon areas, the planets, asteroids, the trips, the 270 or so new animals, the ten new bats and the conversion of old saves were only looked at in Edit mode. When a place in space is put into the world (while the screen is dark), one frame took about 0.1 seconds on the owner's computer; phones need checking.
+- **Space, never played:** the nine Moon areas, the planets, asteroids, the trips, the 270 or so new animals, the ten new bats and the conversion of old saves were only looked at in Edit mode. The planets as one world, the flight over the whole Moon and the new way out of the core were only looked at there too. When a world in space is put into the place (while the screen is dark), one frame took about 0.1 seconds on the owner's computer; phones need checking.
 - **Pages of the Index grew,** so players who had filled one lose its 5% until they fill it again.
 - **What comes after Neptune** isn't decided: hits end at 870,000.
 - **Laser Bat:** approved, but kept back for later. Turned down: Cheese, Mirror, Rose, Glacier and Trident.
@@ -686,7 +686,8 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - D4 dice and a window for upgrading single dice were dropped on 2026-12-22 for gold dice.
 - Selling dice separately from bats was tried and dropped on 2026-12-22: a better bat has better dice.
 - Still to be played: the trip to the Moon, the Moon, the camera behind the ball, the new flight speeds, and how much smoother the game runs with less scenery (frame rate was not measured).
-- The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there. On 2026-12-23, after the dice, first egg, materials, training and rarity changes, 277 passed (without `ProfileSessions_Test`, which passed earlier that day). After the space update 295 passed, and `FlightCamera_Test` (6) on a copy.
+- The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there. On 2026-12-23, after the dice, first egg, materials, training and rarity changes, 277 passed (without `ProfileSessions_Test`, which passed earlier that day). After the space update 295 passed, and `FlightCamera_Test` (6) on a copy; the same after the Moon and the planets became one way.
+- **Trying `SpaceTrip` in Edit mode changes the place itself:** it puts away the sky, `ValleyFloor`, `HillsEnd` and `Surroundings`. Bring the camera back to the plate and run its step once more before throwing the test away, then check that they are all there. On 2026-12-23 they were lost that way and put back from the copy Studio had saved the evening before.
 - Touch: until 2026-12-23 the tap area for the swing only appeared while Roblox called touch the preferred input, which it doesn't on a touchscreen with a keyboard or mouse. Now every touch counts (`onTouch` in `Controllers.AtBat`). Still to be tried on a phone, a tablet and a touchscreen laptop.
 - Still to be played: the glow of equal dice, eggs turning into materials, the larger companion hit, the outlines in the inventory, the first egg.
 
