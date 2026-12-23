@@ -753,7 +753,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - **How the map loads.** `Workspace.Worlds.StarterField` must stay `Nonatomic`, and the pieces in it `Persistent`. Until 2026-12-23 the whole model was `Persistent` too: Roblox then sends its 28,800 instances as one lump, and on a slow device nothing of the map is there until the last one is ("Infinite yield possible on WaitForChild("StarterField")" in the logs of a live game).
 - **Trying `SpaceTrip` in Edit mode changes the place itself:** it puts away the sky, `ValleyFloor`, `HillsEnd` and `Surroundings`. Bring the camera back to the plate and run its step once more before throwing the test away, then check that they are all there. On 2026-12-23 they were lost that way and put back from the copy Studio had saved the evening before.
 - Touch: until 2026-12-23 the tap area for the swing only appeared while Roblox called touch the preferred input, which it doesn't on a touchscreen with a keyboard or mouse. Now every touch counts (`onTouch` in `Controllers.AtBat`). Every window was tried on simulated phones (iPhone 14, Galaxy A06) on 2026-12-23; a real phone, a tablet and a touchscreen laptop still have to be tried.
-- **The first swing** (2026-12-23) was never played. It is every new player's first impression and uses the trip to the Moon, so try it on a phone before publishing. 338 unit tests passed with it, without `Announce_Test` and `FlightCamera_Test`.
+- **The first swing** (2026-12-23) was played in Studio on simulated phones and an iPad: with a tap, without one, with a reset in space, on a simulated 3G connection and at the lowest graphics. It was never tried on a real phone, and a simulator doesn't show how fast one is, so do that before publishing. 339 unit tests passed with it, without `Announce_Test` and `FlightCamera_Test`.
 - Still to be played: the glow of equal dice, eggs turning into materials, the larger companion hit, the outlines in the inventory, the first egg.
 
 ## 14. Keeping players
@@ -765,6 +765,8 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - It is only a show on their own screen (`Controllers.FirstSwing`, rules in `Shared.Logic.FirstSwing`): the server never hears of the ball, so there is no egg, cash or record, and nobody else sees it.
 - Moving doesn't end it, so a key held while loading can't skip it. It waits for ads to end (`Player.Presence`). Without a character and bat within 8 seconds they start with the arrow as before.
 - Whoever leaves before their first egg sees it again next time.
+- The thumbstick and jump button are off during it, so a tap there swings too.
+- With low graphics, as on many phones, no part farther than about 500 studs is drawn. On the trip to the Moon, the Moon is therefore a small one close to the camera, which looks the same (`Controllers.SpaceStage`). The trips to the planets were not checked for this.
 - `firstSwing` in `Config.Tuning` turns it off. `/first` in Studio plays it again.
 
 **First visit.** A line under the area's name and an arrow lead through three steps: hit a ball, train to 40 power, buy the second bat. The steps are read from the profile (`Shared.Logic.Goals`), so nothing is saved for them. The offers, shop, daily, codes, wheel, playtime, pass and book buttons appear once the first animal has hatched.
