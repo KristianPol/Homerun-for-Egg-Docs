@@ -34,7 +34,7 @@ One font, **Fredoka One**, for everything. White, with a round black outline of 
 
 ## Surfaces
 
-- **Candy** (buttons, prices, headers): **one flat, full colour, never a gradient** (`Ui.vivid`), a thin darker lip along the bottom, a white line inside the edge, a 4 px black outline, round corners. `Ui.plate`, `Ui.block`, `Ui.header`. A wide button or a header may have one slanted glance of light, no more, and only where nothing lies on it: never on the X, on cards or on small buttons (`glance` in `Juice.gloss`).
+- **Candy** (buttons, prices, headers): **one flat, full colour, never a gradient** (`Ui.vivid`), a thin darker lip along the bottom, a white line inside the edge, a 4 px black outline, round corners. `Ui.plate`, `Ui.block`, `Ui.header`. A wide button or a header may have one slanted glance of light, no more, and only where no button lies on it, such as behind a window's name: never on the X, on cards or on small buttons (`glance` in `Juice.gloss`).
 - **Cards** of animals and rewards: the vivid colour of their rarity with rays of light behind the picture (`Ui.rays`). Common is gray as a rarity, so its cards are teal (`Ui.card`). What isn't found yet is the same colour, darker.
 - **Glass** (the left tiles, the slots at the bottom): dark, see-through, same outline.
 - **Windows:** a candy header with its picture and a hard shadow under its name (`Ui.title`), on a deep blue body (`Ui.body`). A window's header colour is its own.
@@ -46,7 +46,7 @@ Green: take it or buy it, and it works now. Blue: use or go. Orange: other actio
 
 ## The season's window
 
-`Controllers.PassTheme` has the look of the pass: red header with snow, candy stripes and lights, a berry body, blue tiles for the free lane and gold ones for the paid lane, and ornaments that stick out around the window. As it opens a snowstorm blows over the whole screen, large crystals in front and small ones behind. The window drops out of it with sleigh bells, buried under packed snow, and lands with a splash of powder, crystals and candy canes. The snow breaks up into lumps that slide off, the ornaments pop up and sway, and the tiles jump in one after the other. With reduced motion everything is simply there. A new season swaps this module.
+`Controllers.PassTheme` has the look of the pass: red header with snow, candy stripes and lights, a berry body, blue tiles for the free lane and gold ones for the paid lane, and ornaments that stick out around the window. As it opens a snowstorm blows over the whole screen, large crystals in front and small ones behind. The window drops out of it with sleigh bells, with snow lying on it as on a roof, and lands in a puff of powder. The snow gives a little, stops, and then slides off in one sheet, trailing powder. The ornaments pop up and sway, and the tiles jump in one after the other. With reduced motion everything is simply there. A new season swaps this module.
 
 ## Icons
 
@@ -67,5 +67,6 @@ Thick black outline, flat colours without gradients, a small white glint, uprigh
 - **Bottom left:** power, cash.
 - **Bottom centre:** the bat in hand with its dice drawn above it, the companion with its distance.
 - **Top centre:** the area's name inside Roblox's own top bar, under it the goal as one slim pill with a red X inside its right end: blue, filling up in orange, and all green with a yellow GO! once it can be had. It pops once when it can be had and never hops.
-- **Right, from the top:** one offer, the season pass, invite and settings.
-- **Bottom right:** event, server goal and boosts as text. On a phone they are under the goal.
+- **Right, from the top:** one offer, the season pass, invite and settings, and under them BASE while the player is away from their stable.
+- **When a window opens or somebody bats**, everything leaves over its own side of the screen and comes back in after it (`Ui.slide`); with reduced motion it is simply gone. Power and cash stay.
+- **Bottom right:** event, server goal, friend bonus and boosts as text. On a phone they are under the goal.
