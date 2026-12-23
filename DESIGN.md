@@ -66,7 +66,7 @@ Thick black outline, flat colours without gradients, a small white glint, uprigh
 - **Left, one column:** Gifts (rainbow edge, a clock or READY! over it), Shop, Inventory, Index, at 84% of their size. On a phone a 2x2 square at the top.
 - **Bottom left:** power, cash.
 - **Bottom centre:** the bat in hand with its dice drawn above it, the companion with its distance.
-- **Top centre:** inside Roblox's own top bar, so nothing lies on the view: the goal, or the area's name while somebody bats. The goal is one bar, all of it the button: a picture in a tile, a few words, how far they are, and an X. The bar itself fills up in orange. Blue, orange for a hunt or a limit, green with a light crossing it once it can be had. It pops once then and never hops. Within 26 studs of the group chest it leaves the screen, so nothing is in front of the chest.
+- **Top centre:** inside Roblox's own top bar, so nothing lies on the view: the goal, or the area's name while somebody bats. The goal is one bar, all of it the button: a picture in a tile, a few words, how far they are, and an X. The bar itself fills up in orange. Blue, orange for a hunt or a limit, green with a light crossing it once it can be had. It pops once then and never hops. Within 20 studs of the group chest it leaves the screen, so nothing is in front of the chest.
 - **Right, from the top:** one offer, the season pass, invite and settings, and under them BASE while the player is away from their stable.
 - **When a window opens or somebody bats**, everything leaves over its own side of the screen and comes back in after it (`Ui.slide`); with reduced motion it is simply gone. Power and cash stay.
 - **Bottom right:** event, server goal, friend bonus and boosts as text. On a phone they are under the goal.
