@@ -85,7 +85,7 @@ On the Moon it is quick again: 10 minutes for the next 10,000 studs, then 28% lo
 
 The times are from a simulation with the game's own modules: average timing, half of the 2x circles clicked, visits of half an hour to one long sitting with a night between them, no Robux. In it the Moon came after 4 to 6 hours for different ways of playing (as much hitting as training, three times as much training, 2x Money, everything in one sitting). Real players need checking.
 
-On 2026-12-23 the dice, the prices of the first bats, the first egg and the animals' training changed. A rougher simulation compared the game before and after (minutes, one long sitting): the dice, prices and first egg together keep the pace (the Moon after 282 instead of 274, the Celestial Bat after 292 instead of 286). Training that matches the distance then slows down the end: the North Pole after 234 instead of 214, the Moon after 319. The table above is from before that.
+On 2026-12-23 the dice, the prices of the first bats, the first egg and the animals' training changed. A rougher simulation compared the game before and after (minutes, one long sitting): the dice, prices and first egg together keep the pace (the Moon after 282 instead of 274, the Celestial Bat after 292 instead of 286). Later that day the rarities were rebalanced (section 3), which leaves the Moon at 272 and the Celestial Bat at 273. The table above is from before that.
 
 **The impact frame.** The player's own hit is held for 0.5 seconds with the Wooden bat and 0.05 longer with each better one, up to 1.2 seconds from Inferno to Galaxy. Celestial has the longest, 1.3 seconds, and it is never more (`impact` in `Config.Bats`): the camera cuts to the batter (from further back the better the bat, as its effects are bigger), who follows through in slow motion (`creep` in `BatPose`) while the bat's own burst flies. The ball pops a little off the bat, already the way it is going to fly, and hangs there, the screen shakes slightly, and then the ball goes. The burst is bigger the better the hit. In training, every hit of the player's own gets a lighter one of 0.18 seconds: the camera leans in slightly. It is always over before the next ball is hit, also at double speed. Players with reduced motion get no close-up, shake or flash, and no hold in training.
 
@@ -102,18 +102,21 @@ An event that doesn't apply is skipped, so without a companion the dice roll aft
 
 **Companion.** The player picks one of their animals in the Inventory. The first one they get is used right away, and once a companion is sold the strongest takes its place. Otherwise it never changes by itself: hatching a stronger one asks SWITCH or KEEP, with the two side by side (`Controllers.CompanionAsk`), once for each animal. EQUIP BEST in the Inventory does it at any time. It is already winding up with a copy of the player's bat as the ball arrives, and multiplies the distance, up to the end of the Moon. The ball then covers twice as much of its way in the half second to the dice (`BOOST` in `Journey`), with two shockwaves, sparks, a flare of its fire and a shake. The burst of its hit, the sparks and the shockwaves are twice as large as an ordinary hit's in the air (`COMPANION` in `Controllers.Effects`, the rings in `BallCharge`). Without animals there is no second hit, only the dice. The numbers are in `Config.Companions`, the rules in `Logic.Companion`, the show in `Controllers.CompanionHit`.
 
-| Rarity | Distance | | Size | Distance | | Mutation | Distance |
-|---|---|---|---|---|---|---|---|
-| Common | x1.25 | | Normal | x1 | | None | x1 |
-| Uncommon | x1.4 | | Big | x1.05 | | Silver | x1.03 |
-| Rare | x1.6 | | Huge | x1.1 | | Gold | x1.06 |
-| Epic | x1.8 | | Giant | x1.2 | | Diamond | x1.1 |
-| Legendary | x2 | | | | | Rainbow | x1.2 |
-| Mythical | x2.3 | | | | | | |
-| Divine | x2.6 | | | | | | |
-| Celestial | x3 | | | | | | |
-| Secret | x3.5 | | | | | | |
-| Transcendent | x4 | | | | | | |
+The distance follows from the animal's training and from nothing else, so the animal that trains better always hits farther too:
+
+```
+distance = 1.9 * training ^ 0.182        training: what it adds, 0.1 to 1,200
+```
+
+| Rarity | Plain | Huge | | Rarity | Plain | Huge |
+|---|---|---|---|---|---|---|
+| Common | x1.25 | x1.36 | | Mythical | x2.3 | x2.5 |
+| Uncommon | x1.4 | x1.5 | | Divine | x2.6 | x2.9 |
+| Rare | x1.6 | x1.75 | | Celestial | x3 | x3.25 |
+| Epic | x1.8 | x2 | | Secret | x3.7 | x4.05 |
+| Legendary | x2 | x2.2 | | Transcendent | x4.5 | x4.95 |
+
+A Giant Rainbow Transcendent has the most, x6.9.
 
 **Luck dice.** The bat's dice are thrown on screen and slam down one by one. Every face multiplies the luck shown above them: a 2 doubles it, a 6 makes it six times as much. Dice are white cubes. **Gold dice never show a 1** and roll high numbers a little more often (2 to 6: 18, 19, 20, 21 and 22%, `GOLD` in `Logic.Dice`). They always come last and throw gold sparks. The die that lands shows only its front, square on. Spinning dice are 3D pictures, which look coarse; at rest, in the BAT tab and as little pictures they are drawn with plain interface shapes in the same colours and size (`makeFront` in `DiceRoll`), so they are sharp. A 6 lights up. The server rolls them with the swing; the client only shows the result.
 
@@ -178,18 +181,20 @@ What an average player hatches in each section, in the simulation of section 2:
 
 The section where the ball stops decides the egg's theme. Luck decides its rarity. Every section has an egg of every rarity, with three looks (up to Rare, up to Mythical, above).
 
-| Rarity | Chance on the Farm at luck 1 | Income per second on the Farm | Training and distance | Animals |
+| Rarity | Chance on the Farm at luck 1 | Income per second on the Farm | Training | Animals |
 |---|---|---|---|---|
-| Common | the rest | 1 | x1.25 | 33 |
-| Uncommon | 1 in 20 | 4 | x1.4 | 33 |
-| Rare | 1 in 120 | 20 | x1.6 | 33 |
-| Epic | 1 in 1,000 | 90 | x1.8 | 33 |
-| Legendary | 1 in 8,000 | 400 | x2 | 24 |
-| Mythical | 1 in 60,000 | 2,000 | x2.3 | 30 |
-| Divine | 1 in 500,000 | 10,000 | x2.6 | 9 |
-| Celestial | 1 in 5,000,000 | 60,000 | x3 | 9 |
-| Secret | 1 in 50,000,000 | 400,000 | x3.5 | 9 |
-| Transcendent | 1 in 1,000,000,000 | 5,000,000 | x4 | 9 |
+| Common | the rest | 1 | x1.1 | 33 |
+| Uncommon | 1 in 20 | 5 | x1.2 | 33 |
+| Rare | 1 in 120 | 25 | x1.4 | 33 |
+| Epic | 1 in 1,000 | 120 | x1.8 | 33 |
+| Legendary | 1 in 8,000 | 600 | x2.5 | 24 |
+| Mythical | 1 in 60,000 | 3,000 | x4 | 30 |
+| Divine | 1 in 500,000 | 15,000 | x7 | 9 |
+| Celestial | 1 in 5,000,000 | 90,000 | x13 | 9 |
+| Secret | 1 in 25,000,000 | 1,000,000 | x41 | 9 |
+| Transcendent | 1 in 250,000,000 | 10,000,000 | x121 | 9 |
+
+**The next rarity always beats this one:** a plain animal earns and trains more than even a Huge one of the rarity below, whichever animal of the egg it is (`Animals_Test` checks it). Until 2026-12-23 a quarter of all Celestials, with their size or material, came close to a Secret, and they were ten times as common. Now it is 2%, and a Secret is only five times as rare as a Celestial.
 
 Luck multiplies every chance except Common's. The rarest tiers are filled first, so high luck squeezes out the common end, which harder sections make up for.
 
@@ -198,25 +203,25 @@ Luck multiplies every chance except Common's. The rarest tiers are filled first,
 | Class chance | Income |
 |---|---|
 | 60% | x1 |
-| 30% | x1.5 |
-| 10% | x3 |
+| 30% | x1.25 |
+| 10% | x1.5 |
 
-Every animal also rolls a size and a mutation. All multipliers stack. **An animal's training is the same number as its distance as a companion** (`Config.Companions`, section 2): a Big Silver Rare is x1.73 for both. In the stable what each one adds is summed up: two animals of x1.6 make x2.2.
+Every animal also rolls a size and a mutation. All multipliers stack. All animals of a rarity train the same; only size and material add to it. How far one hits the ball as a companion follows from its training (section 2). In the stable what each one adds is summed up: two animals of x1.4 make x1.8.
 
-| Size | Chance | Scale | Income | Training and distance |
+| Size | Chance | Scale | Income | Training |
 |---|---|---|---|---|
 | Normal | 80% | 1 | x1 | x1 |
-| Big | 14% | 1.4 | x2 | x1.05 |
-| Huge | 5% | 2 | x5 | x1.1 |
-| Giant | 1% | 3 | x15 | x1.2 |
+| Big | 14% | 1.4 | x2 | x1.25 |
+| Huge | 5% | 2 | x3 | x1.6 |
+| Giant | 1% | 3 | x10 | x2.5 |
 
-| Mutation | Chance | Income | Training and distance |
+| Mutation | Chance | Income | Training |
 |---|---|---|---|
 | None | 89% | x1 | x1 |
-| Silver | 8% | x2 | x1.03 |
-| Gold | 2% | x5 | x1.06 |
-| Diamond | 0.9% | x15 | x1.1 |
-| Rainbow | 0.1% | x50 | x1.2 |
+| Silver | 8% | x2 | x1.25 |
+| Gold | 2% | x5 | x1.6 |
+| Diamond | 0.9% | x15 | x2.5 |
+| Rainbow | 0.1% | x50 | x4 |
 
 **The hatch.** There is no side panel: everything happens at the egg. It starts small and Common, "1 in 3", swells and pops into a larger, rarer egg, one rarity at a time, until it reaches the real one. If the animal inside is Big, Huge or Giant, the egg then keeps growing once for each of those sizes, and the number keeps growing with it: the odds of the rarity times those of the size. Last come the materials: an egg with a Silver, Gold, Diamond or Rainbow animal turns into each of them up to its own (Gold goes through Silver), with sparks and a glitter of notes, and the odds take that in too. A Rainbow egg has colours running over it. The final number, over the animal, is that of its rarity in that section (at luck 1), so a plain Common says "1 in 3" to the end. Only a special size or a mutation makes it longer; which animal of the egg it is doesn't (`Hatch.oneIn`, rounded to four digits). The banner for rare finds shows the same number. Bigger is better, so never show the odds of one part alone. What is inside was already rolled when the ball was hit. The notification for the whole server names the rarity with the animal and shows the same number as the animal itself. That number is never put next to the rarity's name, because with a special size or a mutation it is longer than the rarity's own odds.
 
@@ -620,11 +625,11 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - **Cash packs.** They give fixed amounts (24K to 8M) that were chosen for the old prices. 8M now buys the first six bats after the Wooden one and nothing later.
 - Never tested in a running game: everything in section 14.
 - The server size is 16 players.
-- The companion makes hits up to about 5.8 times as long, so a very lucky animal early on brings an area forward by a lot.
+- The companion makes hits up to about 6.9 times as long, so a very lucky animal early on brings an area forward by a lot.
 - D4 dice and a window for upgrading single dice were dropped on 2026-12-22 for gold dice.
 - Selling dice separately from bats was tried and dropped on 2026-12-22: a better bat has better dice.
 - Still to be played: the trip to the Moon, the Moon, the camera behind the ball, the new flight speeds, and how much smoother the game runs with less scenery (frame rate was not measured).
-- The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there. On 2026-12-23, after the dice, first egg, materials and training changes, 276 passed.
+- The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there. On 2026-12-23, after the dice, first egg, materials, training and rarity changes, 277 passed (without `ProfileSessions_Test`, which passed earlier that day).
 - Touch: until 2026-12-23 the tap area for the swing only appeared while Roblox called touch the preferred input, which it doesn't on a touchscreen with a keyboard or mouse. Now every touch counts (`onTouch` in `Controllers.AtBat`). Still to be tried on a phone, a tablet and a touchscreen laptop.
 - Still to be played: the glow of equal dice, eggs turning into materials, the larger companion hit, the outlines in the inventory, the first egg.
 
