@@ -40,7 +40,7 @@ There are no rebirths, no trading and no equipping of animals: every animal in t
 
 **Walking.** Players walk at 24 studs a second, 1.5 times the Roblox default (`StarterPlayer.CharacterWalkSpeed`).
 
-**Stepping up.** The first at-bat has a 4.9-second wind-up: camera cuts between black bars while the batter walks in and does a flourish. Hitting again without leaving takes 2.3 seconds. A player who stands at the plate for 60 seconds without swinging loses the turn.
+**Stepping up.** The first at-bat has a 4.9-second wind-up: camera cuts between black bars while the batter walks in and does a flourish. Hitting again without leaving takes 2.3 seconds, and so does the first hit of a player without any egg. A player who stands at the plate for 60 seconds without swinging loses the turn.
 
 **Shift lock and first person** never turn the batter. While a player is held at the plate or in training, and while the camera is in a shot or gliding back from one, their body does not follow the camera (`steady` in `Controllers.Batter`). Walking about, shift lock works as usual.
 
@@ -694,7 +694,7 @@ Since 2026-12-23 the icons and thumbnails are in the cube style, rendered in Ble
 
 Studio sessions don't save player progress, unless `ServerStorage` has the attribute `UseLiveSaves = true`, which writes to real players' records.
 
-**Studio chat commands:** `/power 500`, `/cash 5000` (or `1e256`), `/luck 50`, `/egg SpaceSecret`, `/animal Lion Giant Gold`, `/fill`, `/afk`, `/points 50`, `/skin Santa`, `/stable StableIce` (or `None`), `/season pass` (the paid lane for free), `/season reset`, `/lucky 3` (Lucky Swings), `/restart` (shows the window that offers to start over).
+**Studio chat commands:** `/power 500`, `/cash 5000` (or `1e256`), `/luck 50`, `/egg SpaceSecret`, `/animal Lion Giant Gold`, `/first`, `/fill`, `/afk`, `/points 50`, `/skin Santa`, `/stable StableIce` (or `None`), `/season pass` (the paid lane for free), `/season reset`, `/lucky 3` (Lucky Swings), `/restart` (shows the window that offers to start over).
 
 ## 11. Rules for working on the game
 
@@ -753,11 +753,19 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - **How the map loads.** `Workspace.Worlds.StarterField` must stay `Nonatomic`, and the pieces in it `Persistent`. Until 2026-12-23 the whole model was `Persistent` too: Roblox then sends its 28,800 instances as one lump, and on a slow device nothing of the map is there until the last one is ("Infinite yield possible on WaitForChild("StarterField")" in the logs of a live game).
 - **Trying `SpaceTrip` in Edit mode changes the place itself:** it puts away the sky, `ValleyFloor`, `HillsEnd` and `Surroundings`. Bring the camera back to the plate and run its step once more before throwing the test away, then check that they are all there. On 2026-12-23 they were lost that way and put back from the copy Studio had saved the evening before.
 - Touch: until 2026-12-23 the tap area for the swing only appeared while Roblox called touch the preferred input, which it doesn't on a touchscreen with a keyboard or mouse. Now every touch counts (`onTouch` in `Controllers.AtBat`). Every window was tried on simulated phones (iPhone 14, Galaxy A06) on 2026-12-23; a real phone, a tablet and a touchscreen laptop still have to be tried.
+- **The first swing** (2026-12-23) was never played. It is every new player's first impression and uses the trip to the Moon, so try it on a phone before publishing. 338 unit tests passed with it, without `Announce_Test` and `FlightCamera_Test`.
 - Still to be played: the glow of equal dice, eggs turning into materials, the larger companion hit, the outlines in the inventory, the first egg.
 
 ## 14. Keeping players
 
 **Old saves.** Players whose save is from before the longer pace are asked once, as they join, whether to start over or keep everything (`Logic.Restart`, `Controllers.Restart`). Starting over takes two presses and resets power, cash (bought cash too), bats, animals, machine, stable and distance records. Passes, skins, looks, the season pass, the animal book, spins and boosts stay. Closing the window without choosing asks again next time.
+
+**First swing.** A player who never hatched an egg starts at the plate with the Celestial Bat and the bar already running: "TAP TO SWING!". Any tap is a perfect hit, and without one the bat swings by itself. The ball burns in every colour, leaves the Earth and is slung off to the Moon. Just before it gets there the screen flashes white, the bat is wooden, "NOW EARN IT!", and the real first hit begins. At most about 14 seconds.
+
+- It is only a show on their own screen (`Controllers.FirstSwing`, rules in `Shared.Logic.FirstSwing`): the server never hears of the ball, so there is no egg, cash or record, and nobody else sees it.
+- Moving doesn't end it, so a key held while loading can't skip it. It waits for ads to end (`Player.Presence`). Without a character and bat within 8 seconds they start with the arrow as before.
+- Whoever leaves before their first egg sees it again next time.
+- `firstSwing` in `Config.Tuning` turns it off. `/first` in Studio plays it again.
 
 **First visit.** A line under the area's name and an arrow lead through three steps: hit a ball, train to 40 power, buy the second bat. The steps are read from the profile (`Shared.Logic.Goals`), so nothing is saved for them. The offers, shop, daily, codes, wheel, playtime, pass and book buttons appear once the first animal has hatched.
 
@@ -788,7 +796,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 
 **Friends.** 10% more cash for each friend in the same server, up to 30%, and a button to invite them.
 
-**Measuring.** `Services.Analytics` sends the steps of the first visit, every new best bat and every new section to the Creator Dashboard (Analytics, Funnels and Custom events). Retention and session length are there already.
+**Measuring.** `Services.Analytics` sends how far players get in the first swing (custom events `FirstSwingShown`, `FirstSwingSwung`, `FirstSwingFinished`), the steps of the first visit, every new best bat and every new section to the Creator Dashboard (Analytics, Funnels and Custom events). Retention and session length are there already.
 
 | Part | Rules | Services | Screen |
 |---|---|---|---|
