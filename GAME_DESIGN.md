@@ -40,6 +40,7 @@ There are no rebirths, no trading and no equipping of animals: every animal in t
 **Walking.** Players walk at 24 studs a second, 1.5 times the Roblox default (`StarterPlayer.CharacterWalkSpeed`).
 
 **Stepping up.** The first at-bat has a 4.9-second wind-up: camera cuts between black bars while the batter walks in and does a flourish. Hitting again without leaving takes 2.3 seconds. A player who stands at the plate for 60 seconds without swinging loses the turn.
+
 **Shift lock and first person** never turn the batter. While a player is held at the plate or in training, and while the camera is in a shot or gliding back from one, their body does not follow the camera (`steady` in `Controllers.Batter`). Walking about, shift lock works as usual.
 
 **Power bar.** The arrow travels up and down at 0.9 bar lengths per second. The best spot is the middle. If nobody stops it for two turns (up and back down twice, about 4.4 seconds), the bat swings by itself with the arrow at the bottom, in the red: a Weak hit.
