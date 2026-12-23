@@ -719,6 +719,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - **Space, never played:** the nine Moon areas, the planets, asteroids, the trips, the 270 or so new animals, the ten new bats and the conversion of old saves were only looked at in Edit mode. The planets as one world, the flight over the whole Moon and the new way out of the core were only looked at there too. When a world in space is put into the place (while the screen is dark), one frame took about 0.1 seconds on the owner's computer; phones need checking.
 - **Pages of the Index are smaller** since only animals that can be hatched count (187). Found ones that are kept for later no longer show there.
 - **Selling in late sections:** the button that sells all ordinary animals only takes Common and Uncommon ones, which no longer hatch from the North Pole on, so there every sale is one by one and asks SURE?.
+- **A full Index** now doubles cash and training, up from 1.5 times. The pace in section 2 was simulated without it.
 - **Easy quests in late sections:** "Hatch 5 Epic or better" and the like ask for rarities that are ordinary there.
 - **What comes after Neptune** isn't decided: hits end at 870,000.
 - **Laser Bat:** approved, but kept back for later. Turned down: Cheese, Mirror, Rose, Glacier and Trident.
@@ -730,7 +731,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - D4 dice and a window for upgrading single dice were dropped on 2026-12-22 for gold dice.
 - Selling dice separately from bats was tried and dropped on 2026-12-22: a better bat has better dice.
 - Still to be played: the trip to the Moon, the Moon, the camera behind the ball, the new flight speeds, and how much smoother the game runs with less scenery (frame rate was not measured).
-- The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there. On 2026-12-23, after the dice, first egg, materials, training and rarity changes, 277 passed (without `ProfileSessions_Test`, which passed earlier that day). After the space update 295 passed, and `FlightCamera_Test` (6) on a copy; the same after the Moon and the planets became one way. After the cube models the tests of models, eggs, animals and config ran again (35 passed); the hatch, stables and menus still have to be played with them. After the change to eight animals to a section 318 passed: all but `Announce_Test` and `FlightCamera_Test`. Nothing of it has been played yet, above all the hatch, the admin panel and loading an old save.
+- The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there. On 2026-12-23, after the dice, first egg, materials, training and rarity changes, 277 passed (without `ProfileSessions_Test`, which passed earlier that day). After the space update 295 passed, and `FlightCamera_Test` (6) on a copy; the same after the Moon and the planets became one way. After the cube models the tests of models, eggs, animals and config ran again (35 passed); the hatch, stables and menus still have to be played with them. After the change to eight animals to a section 318 passed, and 326 after the limits and the bonus for sections: all but `Announce_Test` and `FlightCamera_Test`. Nothing of it has been played yet, above all the hatch, the admin panel and loading an old save.
 - **Trying `SpaceTrip` in Edit mode changes the place itself:** it puts away the sky, `ValleyFloor`, `HillsEnd` and `Surroundings`. Bring the camera back to the plate and run its step once more before throwing the test away, then check that they are all there. On 2026-12-23 they were lost that way and put back from the copy Studio had saved the evening before.
 - Touch: until 2026-12-23 the tap area for the swing only appeared while Roblox called touch the preferred input, which it doesn't on a touchscreen with a keyboard or mouse. Now every touch counts (`onTouch` in `Controllers.AtBat`). Still to be tried on a phone, a tablet and a touchscreen laptop.
 - Still to be played: the glow of equal dice, eggs turning into materials, the larger companion hit, the outlines in the inventory, the first egg.
@@ -743,7 +744,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 
 **Next goal.** After the guide the same slim pill shows what the player is closest to: the next bat, machine level, stable level or section. When everything is bought, it is the page of the Index closest to full. The progress fills the pill, and it turns green, with one pop, when the goal can be paid for, and then says so: "You can get the Bone Bat!", "You can upgrade your machine!". Pressing it swings the camera round towards the place (`CameraDirector.face`, not while training) and shows the way for 30 seconds: the arrow, and a yellow glow on the thing itself, seen through walls (the upgrade board of the player's own machine, or the Bat Shop). For more room and for the Index it opens the window instead. Its X puts that goal away for the visit and all goals for 3 minutes; the steps of the first visit have no X.
 
-**Animal book** (Index button; players only ever see the word Index, the code says Book). The 187 animals that can be hatched now, a page for every rarity; only the pictures near what is on the screen are drawn. Missing ones are dark shapes with the section they live in. Animals hatched before the book existed count.
+**Animal book** (Index button; players only ever see the word Index, the code says Book). The 187 animals that can be hatched now, in two tabs: AREAS has a page for each of the 25 sections with its eight animals, RARITIES a page for every rarity with rewards on the way; only the pictures near what is on the screen are drawn. Missing ones are dark shapes with the section they live in. Animals hatched before the book existed count.
 
 | Share of a page | Reward |
 |---|---|
@@ -752,9 +753,13 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 | 75% | 2x Luck, 10 min |
 | 100% | +5% cash and training for good, and a title |
 
+**Clearing a section.** Finding all eight animals of a section gives 2% cash and power from training for good (`AREA` in `Shared.Logic.Book`), without claiming, and a message once. All 25 make 50%, and the ten rarity pages another 50% (5% each), so a full Index doubles both. An animal that lives in two sections counts in both, and animals found before this count too. HIT HERE on a section's page aims there.
+
+**Limits.** Two rows in the settings, Luck limit and Power limit, hold back the player's own hits, so that common animals of near sections can still be found later (`Shared.Logic.Limits`, `Services.Limits`, `Controllers.Limits`). Limits go 1, 2, 5, 10, 20... and the row says what to expect: "Jungle: mostly Common", "Best hits reach Jungle". Luck is the total of a hit: bat, timing, passes and events together. Power only counts less for hits; training and the counter don't change, and the companion still multiplies the distance. While luck is limited a Lucky Swing isn't used up. Limits are saved in `limits`, 0 for none. A pill under the area's name shows them, and its X switches both off. When the dice are too lucky for a hunted animal, the message names the luck limit that finds it (`Aim.goodLuck`).
+
 **Aiming** (AIM in the book). A player can pick any section their best hit has reached, and hits that would go farther land in its far half. Without it the book can't be filled, because strong players always reach space. A weaker bat finds more of the common animals. All 25 sections are in one scrolling list.
 
-**Hunting** (HUNT on every animal in the Index). One press makes hits land where that animal lives, if the player's best hit has reached it; otherwise the card says how far to hit first. An animal with several homes is hunted in the one with the best odds (`Aim.hunt`). The pill under the area's name says "Hunting for Tapir in: Jungle", or names the section picked with AIM. It stays at the plate and while the ball flies too, so nobody wonders why their hits land there; its X makes hits go as far as they can again. Leaving the game ends a hunt and an aim. A hunt for a new animal ends by itself once it hatches; one for an animal they already have goes on until they stop it. With strong dice hardly any Commons are left in a near section, so then the player is told to hold a weaker bat. Saved as `hunt` next to `aim`.
+**Hunting** (HUNT on every animal in the Index). One press makes hits land where that animal lives, if the player's best hit has reached it; otherwise the card says how far to hit first. An animal with several homes is hunted in the one with the best odds (`Aim.hunt`). The pill under the area's name says "Hunting for Tapir in: Jungle", or names the section picked with AIM. It stays at the plate and while the ball flies too, so nobody wonders why their hits land there; its X makes hits go as far as they can again. Leaving the game ends a hunt and an aim. A hunt for a new animal ends by itself once it hatches; one for an animal they already have goes on until they stop it. With strong dice hardly any Commons are left in a near section, so then the player is told which luck limit to set. Saved as `hunt` next to `aim`.
 
 **While away.** The stable earns 10% of its normal income for up to 8 hours, shown in a Welcome Back window. Less than 5 minutes away doesn't count, so neither does the move of idle players. The 2x Money pass and full book pages count; boosts, events and friends don't.
 
@@ -770,11 +775,12 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 |---|---|---|---|
 | Guide and goals | `Shared.Logic.Goals` | - | `GoalLine` |
 | Book and aiming | `Shared.Logic.Book`, `Shared.Logic.Aim`, `Logic.Book` | `Book` | `BookMenu` |
+| Limits | `Shared.Logic.Limits` | `Limits` | `Limits`, `GoalLine` |
 | While away | `Logic.Away` | `Away` | `WelcomeBack` |
 | Events, server goal | `Shared.Logic.Events`, `Logic.TeamGoal` | `Events` | `GoalLine` |
 | Friends | `Shared.Logic.Friends` | `Friends` | `GoalLine` |
 
-`Retention_Test` covers all of these rules.
+`Retention_Test` and `Limits_Test` cover all of these rules.
 
 **Later:** Roblox notifications, such as "your stable is full". They need 100 visits, an API key and players of 13 or over who opted in.
 
