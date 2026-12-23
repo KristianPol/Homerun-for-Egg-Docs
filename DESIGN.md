@@ -66,7 +66,7 @@ Thick black outline, flat colours without gradients, a small white glint, uprigh
 - **Left, one column:** Gifts (rainbow edge, a clock or READY! over it), Shop, Inventory, Index, at 84% of their size. On a phone a 2x2 square at the top.
 - **Bottom left:** power, cash.
 - **Bottom centre:** the bat in hand with its dice drawn above it, the companion with its distance.
-- **Top centre:** the area's name inside Roblox's own top bar, under it the goal as one slim pill with a red X inside its right end: blue, filling up in orange, and all green with a yellow GO! once it can be had. It pops once when it can be had and never hops.
+- **Top centre:** the area's name inside Roblox's own top bar, under it the goal as one rectangular banner, all of it the button: a picture in a tile, a small heading (NEXT GOAL, READY! TAP TO GO, HUNTING), the goal, a bar with the progress and a red X. Blue, orange for a hunt or a limit, and green with a light crossing it every few seconds once it can be had. It pops once then and never hops.
 - **Right, from the top:** one offer, the season pass, invite and settings, and under them BASE while the player is away from their stable.
 - **When a window opens or somebody bats**, everything leaves over its own side of the screen and comes back in after it (`Ui.slide`); with reduced motion it is simply gone. Power and cash stay.
 - **Bottom right:** event, server goal, friend bonus and boosts as text. On a phone they are under the goal.
