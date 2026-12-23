@@ -378,7 +378,7 @@ The HUD windows come from the UIverse kits, connected to this game's own server 
 
 - **Daily:** seven days, then it starts over: 2 minutes of cash, 1 spin, 4 minutes, 2 spins, 8 minutes, 3 spins, 20 minutes.
 - **Playtime**, counted per visit: 5 min gives 1 minute of cash, 15 min 2 minutes, 30 min 1 spin, 60 min 4 minutes, 90 min 2 spins, 120 min 6 minutes, 180 min 10 minutes.
-- **Lucky wheel:** the Black Hole bat skin 1%, 30 minutes of cash 4%, 10 minutes 12%, 3 minutes 24%, 1 minute 30%, 30 seconds 29%. Who has the skin already gets 30 minutes of cash for its slice instead, and sees that in the shop. New players start with 1 spin, and everyone gets a free one every 30 minutes. Every slice is as wide as its chance and shows it (`Logic.Wheel`); the wheel and the shop read odds and amounts from `Config.Hud.Wheel`. The wheel itself is a picture drawn for these weights: after changing one, draw a new one with `tools/draw_wheel.py`, whose top says what else to do. A test fails until that is done.
+- **Lucky wheel:** the Black Hole bat skin 1%, 30 minutes of cash 4%, 10 minutes 10%, 3 minutes 20%, 1 minute 22%, 30 seconds 23%, twice the power from training for 5 minutes 10%, twice the cash for 5 minutes 10% (the same boosts as in the season pass, which add up in time). Who has the skin already gets 30 minutes of cash for its slice instead, and sees that in the shop. New players start with 1 spin, and everyone gets a free one every 30 minutes. Every slice is as wide as its chance and shows it (`Logic.Wheel`); the wheel and the shop read odds and amounts from `Config.Hud.Wheel`. The wheel itself is a picture drawn for these weights: after changing one, draw a new one with `tools/draw_wheel.py`, whose top says what else to do. A test fails until that is done.
 - **Codes:** one use per player. They are kept only on the server, in `CODES` at the top of `Services.Rewards`. Never copy them into this repo or a shared module.
 - **Group reward:** 10 minutes of cash and 3 spins, once, for members of Eggsplosions Group. Players who aren't in it get Roblox's join prompt and the reward right after joining; a join request that has to be accepted gets a message to come back later. The server checks membership itself.
 - **Top Power and Top Money boards:** the ten best players of the whole game, in the home square. Players in the server are up to date within 5 seconds; everybody else is stored and read every 2 minutes. The player list shows cash and power too. In Studio the boards only show players who are there.
@@ -509,7 +509,7 @@ Same file and field as the game pass.
 | `StablePirate` | the Pirate Ship stable | 299 | `3750254630` |
 | `StableSpace` | the Space Base stable | 399 | `3750254635` |
 | `StableDragon` | the Dragon's Lair stable | 499 | `3750254640` |
-| `LuckySwing` | 1 Lucky Swing | 20 | `3750493364` |
+| `LuckySwing` | 1 Lucky Swing | 19 | `3750493364` |
 
 The real price is the one set in the Creator Dashboard; `Price` in `Config.Hud` matches it and is shown until Roblox's product info loads (and on the right-side offer buttons).
 

@@ -7,8 +7,11 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-WEIGHTS = [1, 29, 12, 30, 4, 24]  # clockwise; the middle of the first one is at the top
-COLORS = [("fff6d0", "ff5ad8"), ("ff4a50", "d81e30"), ("3fbcff", "1c84e0"), ("ffd52e", "f5a812"), ("c050ff", "8a24dc"), ("58d84a", "26a83a")]  # inner, outer
+WEIGHTS = [1, 23, 10, 22, 4, 10, 10, 20]  # clockwise; the middle of the first one is at the top
+COLORS = [  # inner, outer
+    ("fff6d0", "ff5ad8"), ("ff4a50", "d81e30"), ("ff9a3c", "f56a14"), ("58d84a", "26a83a"),
+    ("c050ff", "8a24dc"), ("3ce0d0", "12a8a4"), ("ffe04a", "f8b81c"), ("4ab4ff", "1f74e6"),
+]
 SIZE, SCALE = 1024, 2
 N = SIZE * SCALE
 
