@@ -4,7 +4,7 @@ cd "$(dirname "$0")" || exit 1
 edge="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 for svg in *.svg; do
 	name=${svg%.svg}; wide=512 high=512
-	case $name in xmas_bells) high=256 ;; lucky_wheel) wide=1024 high=1024 ;; snow_sheet) wide=1024 high=720 ;; esac
+	case $name in xmas_bells) high=256 ;; find_rays) wide=1024 high=1024 ;; find_ribbon) wide=1024 high=200 ;; lucky_wheel) wide=1024 high=1024 ;; snow_sheet) wide=1024 high=720 ;; esac
 	printf '<body style="margin:0"><img src="%s" style="display:block;width:%spx;height:%spx">' "$svg" "$wide" "$high" > "$name.html"
 	"$edge" --headless=new --disable-gpu --hide-scrollbars --user-data-dir="$(cygpath -w "${TMP:-/tmp}/ui-icons-edge")" --default-background-color=00000000 --window-size=$wide,$high --screenshot="$(cygpath -w "$PWD/../../icons/$name.png")" "$(cygpath -m "$PWD/$name.html" | sed 's|^|file:///|')" >/dev/null 2>&1
 	rm "$name.html"
