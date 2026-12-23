@@ -486,12 +486,15 @@ In `ReplicatedStorage.Shared.Config.Hud`, `Products.<key>.Id`.
 | `x2Money` | 2x cash from hits and stable income, forever | 199 | `2130546346` |
 | `x2Luck` | 2x the luck of every hit, forever | 299 | `2130685371` |
 
-### Developer products, shop: 18
+### Developer products, shop: 21
 
 Same file and field as the game pass.
 
 | Key | Gives | Price | ID |
 |---|---|---|---|
+| `Spin2` | 2 spins, on the wheel's window | 29 | `3750506960` |
+| `Spin5` | 5 spins, on the wheel's window | 59 | `3750506973` |
+| `Spin10` | 10 spins, on the wheel's window | 99 | `3750506982` |
 | `Spins1` | 1 spin | 19 | `3749451420` |
 | `Spins3` | 3 spins | 49 | `3749451425` |
 | `Spins10` | 10 spins | 149 | `3749451432` |
