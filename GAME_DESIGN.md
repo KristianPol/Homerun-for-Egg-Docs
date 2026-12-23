@@ -83,6 +83,8 @@ On the Moon it is quick again: 10 minutes for the next 10,000 studs, then 28% lo
 
 The times are from a simulation with the game's own modules: average timing, half of the 2x circles clicked, visits of half an hour to one long sitting with a night between them, no Robux. In it the Moon came after 4 to 6 hours for different ways of playing (as much hitting as training, three times as much training, 2x Money, everything in one sitting). Real players need checking.
 
+On 2026-12-23 the dice, the prices of the first bats, the first egg and the animals' training changed. A rougher simulation compared the game before and after (minutes, one long sitting): the dice, prices and first egg together keep the pace (the Moon after 282 instead of 274, the Celestial Bat after 292 instead of 286). Training that matches the distance then slows down the end: the North Pole after 234 instead of 214, the Moon after 319. The table above is from before that.
+
 **The impact frame.** The player's own hit is held for 0.5 seconds with the Wooden bat and 0.05 longer with each better one, up to 1.2 seconds from Inferno to Galaxy. Celestial has the longest, 1.3 seconds, and it is never more (`impact` in `Config.Bats`): the camera cuts to the batter (from further back the better the bat, as its effects are bigger), who follows through in slow motion (`creep` in `BatPose`) while the bat's own burst flies. The ball pops a little off the bat, already the way it is going to fly, and hangs there, the screen shakes slightly, and then the ball goes. The burst is bigger the better the hit. In training, every hit of the player's own gets a lighter one of 0.18 seconds: the camera leans in slightly. It is always over before the next ball is hit, also at double speed. Players with reduced motion get no close-up, shake or flash, and no hold in training.
 
 **Flash frame.** A hit of 85% strength or better shows one frame of black ink with speed lines (`Controllers.ImpactFrames`). The camera keeps one angle. Only the hitter sees it, and never with reduced motion. The companion's hit has a small one of its own: a shorter flash with lines in the colour of its rarity, while the ball stays on its bat for 0.25 seconds (`blow` in `Journey`).
@@ -92,11 +94,11 @@ The times are from a simulation with the game's own modules: average timing, hal
 | Event | Takes | Happens |
 |---|---|---|
 | `companion` | 0.7 s, the hit after 0.45 | with any animal |
-| `dice` | 1.9 s, and 0.22 more per die after the first, up to 3.8 | with any dice |
+| `dice` | 1.9 s, and 0.22 more per die after the first, up to 3.8; 0.8 more when some are equal | with any dice |
 
 An event that doesn't apply is skipped, so without a companion the dice roll after the first half second. The path is a formula, so everybody sees the same ball and companion; the dice, glow, slow-motion colours and luck are only for the hitter.
 
-**Companion.** The player picks one of their animals in the Inventory. The first one they get is used right away, and once a companion is sold the strongest takes its place. Otherwise it never changes by itself: hatching a stronger one asks SWITCH or KEEP, with the two side by side (`Controllers.CompanionAsk`), once for each animal. EQUIP BEST in the Inventory does it at any time. It is already winding up with a copy of the player's bat as the ball arrives, and multiplies the distance, up to the end of the Moon. The ball then covers twice as much of its way in the half second to the dice (`BOOST` in `Journey`), with two shockwaves, sparks, a flare of its fire and a shake. Without animals there is no second hit, only the dice. The numbers are in `Config.Companions`, the rules in `Logic.Companion`, the show in `Controllers.CompanionHit`.
+**Companion.** The player picks one of their animals in the Inventory. The first one they get is used right away, and once a companion is sold the strongest takes its place. Otherwise it never changes by itself: hatching a stronger one asks SWITCH or KEEP, with the two side by side (`Controllers.CompanionAsk`), once for each animal. EQUIP BEST in the Inventory does it at any time. It is already winding up with a copy of the player's bat as the ball arrives, and multiplies the distance, up to the end of the Moon. The ball then covers twice as much of its way in the half second to the dice (`BOOST` in `Journey`), with two shockwaves, sparks, a flare of its fire and a shake. The burst of its hit, the sparks and the shockwaves are twice as large as an ordinary hit's in the air (`COMPANION` in `Controllers.Effects`, the rings in `BallCharge`). Without animals there is no second hit, only the dice. The numbers are in `Config.Companions`, the rules in `Logic.Companion`, the show in `Controllers.CompanionHit`.
 
 | Rarity | Distance | | Size | Distance | | Mutation | Distance |
 |---|---|---|---|---|---|---|---|
@@ -111,13 +113,15 @@ An event that doesn't apply is skipped, so without a companion the dice roll aft
 | Secret | x3.5 | | | | | | |
 | Transcendent | x4 | | | | | | |
 
-**Luck dice.** The bat's dice are thrown on screen and slam down one by one. Every face multiplies the luck shown above them: a 2 doubles it, a 6 makes it six times as much. Dice are white cubes. **Gold dice never show a 1**: they roll 2 to 6, each as likely, always come last and throw gold sparks. The die that lands shows only its front, square on. Spinning dice are 3D pictures, which look coarse; at rest, in the BAT tab and as little pictures they are drawn with plain interface shapes in the same colours and size (`makeFront` in `DiceRoll`), so they are sharp. A 6 lights up. The server rolls them with the swing; the client only shows the result.
+**Luck dice.** The bat's dice are thrown on screen and slam down one by one. Every face multiplies the luck shown above them: a 2 doubles it, a 6 makes it six times as much. Dice are white cubes. **Gold dice never show a 1** and roll high numbers a little more often (2 to 6: 18, 19, 20, 21 and 22%, `GOLD` in `Logic.Dice`). They always come last and throw gold sparks. The die that lands shows only its front, square on. Spinning dice are 3D pictures, which look coarse; at rest, in the BAT tab and as little pictures they are drawn with plain interface shapes in the same colours and size (`makeFront` in `DiceRoll`), so they are sharp. A 6 lights up. The server rolls them with the swing; the client only shows the result.
 
 ```
-dice luck = all faces multiplied together
+dice luck = all faces multiplied together x how many dice are equal
 ```
 
-Eleven sixes, with the Celestial Bat, give x362,797,056. The numbers are meant to be huge. Which dice each bat rolls is in section 5.
+**Equal dice.** The largest group of equal dice multiplies the luck once more, by how many they are: 4 4 4 1 1 is 64 x 3. All different is x1, and of two groups as large the higher number lights up. After the last die has landed they light up with colours flowing over them, the others go dark, "3 EQUAL! x3" appears, and then the total lands. The more are equal, the hotter, faster and brighter: blue for 2, green for 3, purple for 4, fire for 5, every colour from 6 on (`EQUALS` in `DiceRoll`). With reduced motion the colours stand still.
+
+Ten sixes, with the Celestial Bat, give x604,661,760. The numbers are meant to be huge. Which dice each bat rolls is in section 5.
 
 **The trail** (`Controllers.BallCharge`) grows along the way: two ribbons spiral behind the batter's hit, more in the colour of the animal's rarity after the companion's, and with every die it gets more ribbons, more speed and more light. From x1,000 dice luck it is a rainbow.
 
@@ -155,7 +159,7 @@ Farm, Forest, Jungle, Savanna, Desert, Ocean, Candy Land, Volcano, North Pole, (
 
 The village stretch (9,000 to 10,000) has the North Pole's eggs. A ball that goes farther flies to the Moon, which is the tenth section: 10,000 to 100,000 studs.
 
-**Sections get harder and pay more.** In every next section all rarities above Common are 2 times as unlikely, and animals earn 4 times as much (`HARDER` and `PAYS` in `Config.Zones`). One more die is worth 3.5 times the luck on average and a die turned gold another 1.14 times, and several bats come along within one area, so luck grows there too, not only the distance. An Uncommon is 1 in 20 on the Farm and 1 in 10,240 on the Moon; Common always starts at 1 in 3. Training boosts don't depend on the section. Animals remember the section of their egg (`from`); those hatched before this count as from the farthest section they live in.
+**Sections get harder and pay more.** In every next section all rarities above Common are 2 times as unlikely, and animals earn 4 times as much (`HARDER` and `PAYS` in `Config.Zones`). One more die is worth about 4 times the luck on average, equal dice included, and a die turned gold another 1.2 times, and several bats come along within one area, so luck grows there too, not only the distance. An Uncommon is 1 in 20 on the Farm and 1 in 10,240 on the Moon; Common always starts at 1 in 3. Training boosts don't depend on the section. Animals remember the section of their egg (`from`); those hatched before this count as from the farthest section they live in.
 
 What an average player hatches in each section, in the simulation of section 2:
 
@@ -172,52 +176,53 @@ What an average player hatches in each section, in the simulation of section 2:
 
 The section where the ball stops decides the egg's theme. Luck decides its rarity. Every section has an egg of every rarity, with three looks (up to Rare, up to Mythical, above).
 
-| Rarity | Chance on the Farm at luck 1 | Income per second on the Farm | Training boost | Animals |
+| Rarity | Chance on the Farm at luck 1 | Income per second on the Farm | Training and distance | Animals |
 |---|---|---|---|---|
-| Common | the rest | 1 | 10% | 33 |
-| Uncommon | 1 in 20 | 4 | 20% | 33 |
-| Rare | 1 in 120 | 20 | 40% | 33 |
-| Epic | 1 in 1,000 | 90 | 80% | 33 |
-| Legendary | 1 in 8,000 | 400 | 150% | 24 |
-| Mythical | 1 in 60,000 | 2,000 | 300% | 30 |
-| Divine | 1 in 500,000 | 10,000 | 600% | 9 |
-| Celestial | 1 in 5,000,000 | 60,000 | 1,200% | 9 |
-| Secret | 1 in 50,000,000 | 400,000 | 2,500% | 9 |
-| Transcendent | 1 in 1,000,000,000 | 5,000,000 | 6,000% | 9 |
+| Common | the rest | 1 | x1.25 | 33 |
+| Uncommon | 1 in 20 | 4 | x1.4 | 33 |
+| Rare | 1 in 120 | 20 | x1.6 | 33 |
+| Epic | 1 in 1,000 | 90 | x1.8 | 33 |
+| Legendary | 1 in 8,000 | 400 | x2 | 24 |
+| Mythical | 1 in 60,000 | 2,000 | x2.3 | 30 |
+| Divine | 1 in 500,000 | 10,000 | x2.6 | 9 |
+| Celestial | 1 in 5,000,000 | 60,000 | x3 | 9 |
+| Secret | 1 in 50,000,000 | 400,000 | x3.5 | 9 |
+| Transcendent | 1 in 1,000,000,000 | 5,000,000 | x4 | 9 |
 
 Luck multiplies every chance except Common's. The rarest tiers are filled first, so high luck squeezes out the common end, which harder sections make up for.
 
 **What hatches.** 228 animals, each at home in one or more sections. Up to Mythical no two sections share an animal: the Candy section hatches walking sweets, Space hatches planets, robots and aliens. From Divine up a few sections share a set. Where a section has none of that rarity, any animal of the rarity can come out. Each egg holds three classes of its own rarity:
 
-| Class chance | Income | Training boost |
-|---|---|---|
-| 60% | x1 | x1 |
-| 30% | x1.5 | x1.25 |
-| 10% | x3 | x1.6 |
+| Class chance | Income |
+|---|---|
+| 60% | x1 |
+| 30% | x1.5 |
+| 10% | x3 |
 
-Every animal also rolls a size and a mutation. All multipliers stack.
+Every animal also rolls a size and a mutation. All multipliers stack. **An animal's training is the same number as its distance as a companion** (`Config.Companions`, section 2): a Big Silver Rare is x1.73 for both. In the stable what each one adds is summed up: two animals of x1.6 make x2.2.
 
-| Size | Chance | Scale | Income | Training boost |
+| Size | Chance | Scale | Income | Training and distance |
 |---|---|---|---|---|
 | Normal | 80% | 1 | x1 | x1 |
-| Big | 14% | 1.4 | x2 | x1.25 |
-| Huge | 5% | 2 | x5 | x1.6 |
-| Giant | 1% | 3 | x15 | x2.5 |
+| Big | 14% | 1.4 | x2 | x1.05 |
+| Huge | 5% | 2 | x5 | x1.1 |
+| Giant | 1% | 3 | x15 | x1.2 |
 
-| Mutation | Chance | Income | Training boost |
+| Mutation | Chance | Income | Training and distance |
 |---|---|---|---|
 | None | 89% | x1 | x1 |
-| Silver | 8% | x2 | x1.25 |
-| Gold | 2% | x5 | x1.6 |
-| Diamond | 0.9% | x15 | x2.5 |
-| Rainbow | 0.1% | x50 | x4 |
+| Silver | 8% | x2 | x1.03 |
+| Gold | 2% | x5 | x1.06 |
+| Diamond | 0.9% | x15 | x1.1 |
+| Rainbow | 0.1% | x50 | x1.2 |
 
-**The hatch.** There is no side panel: everything happens at the egg. It starts small and Common, "1 in 3", swells and pops into a larger, rarer egg, one rarity at a time, until it reaches the real one. If the animal inside is Big, Huge or Giant, the egg then keeps growing once for each of those sizes, and the number keeps growing with it: the odds of the rarity times those of the size. The final number, over the animal, is that of its rarity in that section (at luck 1), so a plain Common says "1 in 3" to the end. Only a special size or a mutation makes it longer; which animal of the egg it is doesn't (`Hatch.oneIn`, rounded to four digits). The banner for rare finds shows the same number. Bigger is better, so never show the odds of one part alone. What is inside was already rolled when the ball was hit. The notification for the whole server names the rarity with the animal and shows the same number as the animal itself. That number is never put next to the rarity's name, because with a special size or a mutation it is longer than the rarity's own odds.
+**The hatch.** There is no side panel: everything happens at the egg. It starts small and Common, "1 in 3", swells and pops into a larger, rarer egg, one rarity at a time, until it reaches the real one. If the animal inside is Big, Huge or Giant, the egg then keeps growing once for each of those sizes, and the number keeps growing with it: the odds of the rarity times those of the size. Last come the materials: an egg with a Silver, Gold, Diamond or Rainbow animal turns into each of them up to its own (Gold goes through Silver), with sparks and a glitter of notes, and the odds take that in too. A Rainbow egg has colours running over it. The final number, over the animal, is that of its rarity in that section (at luck 1), so a plain Common says "1 in 3" to the end. Only a special size or a mutation makes it longer; which animal of the egg it is doesn't (`Hatch.oneIn`, rounded to four digits). The banner for rare finds shows the same number. Bigger is better, so never show the odds of one part alone. What is inside was already rolled when the ball was hit. The notification for the whole server names the rarity with the animal and shows the same number as the animal itself. That number is never put next to the rarity's name, because with a special size or a mutation it is longer than the rarity's own odds.
 
-- From the ball stopping to the end it takes about 3.4 seconds for a Common and 9 for a Transcendent, plus 0.75 for every size above Normal (`Logic.HatchShow`).
+- From the ball stopping to the end it takes about 3.4 seconds for a Common and 9 for a Transcendent, plus 0.75 for every size above Normal and 0.8 for every material (`Logic.HatchShow`).
 - The player's own hatch has a camera of its own (`Controllers.RevealCamera`). It glides for the first rarities, cuts to a new angle at every jump from Legendary on, creeps in while the egg strains, and sweeps around the animal at the end. It never gives away what is still to come.
 - Effects unlock with rarity: a darkened screen between black bars from Epic, light out of the egg and confetti from Legendary, a pillar of light from Divine and rainbow colours for Transcendent.
 - Mythical and rarer finds are announced to the whole server.
+- **The very first egg** of a player is at least Uncommon and its animal at least Big; anything better stays as rolled (`Logic.FirstEgg` on the server). It goes by the number of eggs ever collected, so selling doesn't bring it back, but starting over (section 14) does.
 
 ## 4. Stable and training
 
@@ -234,7 +239,7 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 - Pays its animals' income every second while the owner is in the game.
 - An animal sells for 60 seconds of its income, from the Inventory or the Sell Animals booth.
 - The animals roam the stable, and everyone can see everyone's.
-- **Inventory** (button on the left, B, or Y on a gamepad): everything the player owns, in five tabs that work the same way: a grid, the chosen thing beside it, and a green tick on what is in use. PETS has every animal with its income and training boost, strongest first, choosing the companion, EQUIP BEST, selling (the next animal in line is chosen after it, `Logic.Choice`), more room, and two shortcuts, MY STABLE and GO HIT!, that take the player there at once. BAT has the bat in hand with its dice, above its skins. Its skins, BALLS and TITLES show only what the player owns, to wear or take off.
+- **Inventory** (button on the left, B, or Y on a gamepad): everything the player owns, in five tabs that work the same way: a grid, the chosen thing beside it, and a green tick on what is in use. PETS has every animal on a card in the colour of its rarity, with a silver, gold, diamond or rainbow outline if it is of that material, with its income and training boost, strongest first, choosing the companion, EQUIP BEST, selling (the next animal in line is chosen after it, `Logic.Choice`), more room, and two shortcuts, MY STABLE and GO HIT!, that take the player there at once. BAT has the bat in hand with its dice, above its skins. Its skins, BALLS and TITLES show only what the player owns, to wear or take off.
 - **Sell Animals booth:** equal animals share a row, and one button sells all ordinary ones: Common and Uncommon animals of Normal size without a mutation.
 - Selling anything else asks SURE? first, in both places.
 
@@ -251,34 +256,34 @@ Every animal also rolls a size and a mutation. All multipliers stack.
 
 ## 5. Bats and economy
 
-Bats are bought with cash at the Bat Shop booth. Each looks better, rolls better luck dice, has a slightly larger Perfect zone and holds its impact frame longer. The shop window draws the dice of every bat, and on the stall a white die with a gold one on top lies on the counter under each one, with the number of dice (`Bat Shop.Dice`; placed by hand, and `BatStall_Test` checks them against `Bats`).
+Bats are bought with cash at the Bat Shop booth. Each looks better, rolls better luck dice, has a slightly larger Perfect zone and holds its impact frame longer. The shop window draws the dice of every bat, and on the stall a die with a gold one on top lies on the counter under each one (the lower one is white, or gold too if all are), with the number of dice (`Bat Shop.Dice`; placed by hand, and `BatStall_Test` checks them against `Bats`).
 
 | Bat | Price | Dice | Dice luck |
 |---|---|---|---|
-| Wooden | free | 2 | x1 to x36 |
-| Bamboo | 1,500 | 2, 1 gold | x2 to x36 |
-| Maple | 25,000 | 3, 1 gold | x2 to x216 |
-| Bone | 200,000 | 3, 2 gold | x4 to x216 |
-| Fiberglass | 1,000,000 | 4, 2 gold | x4 to x1,296 |
-| Aluminum | 3,500,000 | 4, 3 gold | x8 to x1,296 |
-| Bronze | 11,000,000 | 5, 3 gold | x8 to x7,776 |
-| Carbon | 32,000,000 | 5, 4 gold | x16 to x7,776 |
-| Winter | 90,000,000 | 6, 4 gold | x16 to x46,656 |
-| Candy | 250,000,000 | 6, 5 gold | x32 to x46,656 |
-| Neon | 700,000,000 | 7, 5 gold | x32 to x279,936 |
-| Golden | 1,800,000,000 | 7, 6 gold | x64 to x279,936 |
-| Toxic | 4,500,000,000 | 8, 6 gold | x64 to x1,679,616 |
-| Crystal | 11,000,000,000 | 8, 7 gold | x128 to x1,679,616 |
-| Phantom | 26,000,000,000 | 9, 7 gold | x128 to x10,077,696 |
-| Inferno | 60,000,000,000 | 9, 8 gold | x256 to x10,077,696 |
-| Thunder | 140,000,000,000 | 10, 8 gold | x256 to x60,466,176 |
-| Solar | 320,000,000,000 | 10, 9 gold | x512 to x60,466,176 |
-| Galaxy | 750,000,000,000 | 11, 9 gold | x512 to x362,797,056 |
-| Celestial | 1,800,000,000,000 | 11, 10 gold | x1,024 to x362,797,056 |
+| Wooden | free | 1 | x1 to x6 |
+| Bamboo | 1,500 | 1, all gold | x2 to x6 |
+| Maple | 6,000 | 2, 1 gold | x2 to x72 |
+| Bone | 40,000 | 2, all gold | x6 to x72 |
+| Fiberglass | 250,000 | 3, 2 gold | x6 to x648 |
+| Aluminum | 1,000,000 | 3, all gold | x24 to x648 |
+| Bronze | 4,000,000 | 4, 3 gold | x24 to x5,184 |
+| Carbon | 15,000,000 | 4, all gold | x64 to x5,184 |
+| Winter | 50,000,000 | 5, 4 gold | x64 to x38,880 |
+| Candy | 160,000,000 | 5, all gold | x160 to x38,880 |
+| Neon | 500,000,000 | 6, 5 gold | x160 to x279,936 |
+| Golden | 1,400,000,000 | 6, all gold | x384 to x279,936 |
+| Toxic | 4,500,000,000 | 7, 6 gold | x384 to x1,959,552 |
+| Crystal | 11,000,000,000 | 7, all gold | x896 to x1,959,552 |
+| Phantom | 26,000,000,000 | 8, 7 gold | x896 to x13,436,928 |
+| Inferno | 60,000,000,000 | 8, all gold | x2,048 to x13,436,928 |
+| Thunder | 140,000,000,000 | 9, 8 gold | x2,048 to x90,699,264 |
+| Solar | 320,000,000,000 | 9, all gold | x4,608 to x90,699,264 |
+| Galaxy | 750,000,000,000 | 10, 9 gold | x4,608 to x604,661,760 |
+| Celestial | 1,800,000,000,000 | 10, all gold | x10,240 to x604,661,760 |
 
-**Every bat is one step better than the last:** by turns one of its dice turns gold, or it gets one more die. Gold dice add up; a bat never loses one. There are never jumps (`Shop_Test` checks it), so a new bat can only go at the end, or needs all the dice above it moved.
+**Every bat is one step better than the last:** by turns its last white die turns gold, or it gets one more die. So every second bat is all gold, the Celestial Bat too. Gold dice add up; a bat never loses one. There are never jumps (`Shop_Test` checks it), so a new bat can only go at the end, or needs all the dice above it moved.
 
-**Bats come at an even pace,** whatever area the player is in: about every 5 to 15 minutes at first and every 10 to 35 later. In the simulation that was after 2, 7, 17, 30, 41, 55, 62, 84, 90, 115, 122, 148, 167, 180, 210, 238, 256, 289 and 307 minutes, with the Celestial Bat just after the first trip to the Moon. With prices this close together a lump of cash can pay for two: it happened about once per player, among all 19 bats. That is why the stable earns only 10% while away. Bats can be bought in any order.
+**Bats come at an even pace,** whatever area the player is in: about every 5 to 15 minutes at first and every 10 to 35 later. The bats up to Golden got cheaper on 2026-12-23, because one die less makes the first bats' eggs worse. In the simulation before that it was after 2, 7, 17, 30, 41, 55, 62, 84, 90, 115, 122, 148, 167, 180, 210, 238, 256, 289 and 307 minutes, with the Celestial Bat just after the first trip to the Moon. With prices this close together a lump of cash can pay for two: it happened about once per player, among all 19 bats. That is why the stable earns only 10% while away. Bats can be bought in any order.
 
 **Cash comes from** hits, stable income, selling animals, rewards and Robux packs. **It is spent on** bats, machine levels and stable levels. The 2x Money pass doubles hits, stable income and what the stable earns while away, not sales or rewards.
 
@@ -379,7 +384,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 
 | Action | Keyboard and mouse | Gamepad | Touch |
 |---|---|---|---|
-| Swing | left click or E | R2 | tap |
+| Swing | left click or E | R2 | tap anywhere right of the thumbstick's 40% of the screen |
 | Leave the plate or training | move | move | move |
 | Inventory | B | Y | button |
 | 2x circle | click it | L1 | tap it |
@@ -610,14 +615,16 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - The name tags' group ID in section 9.
 - Never tested: the season pass with its boosts and bought tiers, bat skins, balls, titles, stable decorations and stable skins in a running game, real purchases, saving across a rejoin, several players at once, phone layout, the move to another server when idle, joining the group from the reward button, the pitching machine training, the bat hit effects, the longer valley, amounts above 10^15 on the boards and in Roblox's own player list.
 - **Pace.** The times in section 2 are simulated, not played. The Moon has 5 hours of distance but no areas or bats of its own yet, and what comes after it isn't decided.
-- **Cash packs.** They give fixed amounts (24K to 8M) that were chosen for the old prices. 8M now buys the first five bats and nothing later.
+- **Cash packs.** They give fixed amounts (24K to 8M) that were chosen for the old prices. 8M now buys the first six bats after the Wooden one and nothing later.
 - Never tested in a running game: everything in section 14.
 - The server size is 16 players.
 - The companion makes hits up to about 5.8 times as long, so a very lucky animal early on brings an area forward by a lot.
 - D4 dice and a window for upgrading single dice were dropped on 2026-12-22 for gold dice.
 - Selling dice separately from bats was tried and dropped on 2026-12-22: a better bat has better dice.
 - Still to be played: the trip to the Moon, the Moon, the camera behind the ball, the new flight speeds, and how much smoother the game runs with less scenery (frame rate was not measured).
-- The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there.
+- The unit tests were run in Edit mode on 2026-12-22: all 259 that can run there passed. `Announce_Test` and `FlightCamera_Test` need a running game and still have to be run there. On 2026-12-23, after the dice, first egg, materials and training changes, 276 passed.
+- Touch: until 2026-12-23 the tap area for the swing only appeared while Roblox called touch the preferred input, which it doesn't on a touchscreen with a keyboard or mouse. Now every touch counts (`onTouch` in `Controllers.AtBat`). Still to be tried on a phone, a tablet and a touchscreen laptop.
+- Still to be played: the glow of equal dice, eggs turning into materials, the larger companion hit, the outlines in the inventory, the first egg.
 
 ## 14. Keeping players
 
