@@ -5,8 +5,8 @@ colors:
   text: "#FFFFFF"
   glass-top: "#969EB0"
   glass-bottom: "#3A4052"
-  window-top: "#3A3F5C"
-  window-bottom: "#1E2032"
+  window-top: "#384AB2"
+  window-bottom: "#222468"
   slot: "#141826"
   green: "#3CC83C"
   blue: "#3282F5"
@@ -26,7 +26,7 @@ rounded:
 
 # Design
 
-Candy over dark glass. Everything pressable is a glossy sweet; everything else is quiet dark glass or bare text.
+Bright candy. Everything pressable is a glossy sweet in a full, saturated colour; the HUD's left tiles are dark glass and numbers are bare text. The Shop and the Daily Rewards set the level: nothing in a window is grayish unless it can't be used.
 
 ## Type
 
@@ -34,18 +34,23 @@ One font, **Fredoka One**, for everything. White, with a round black outline of 
 
 ## Surfaces
 
-- **Candy** (buttons, prices, headers): a gradient from a slightly lighter shade to the colour, a shine over the top half, a darker lip along the bottom, a light line inside the edge, a 4 px black outline, round corners. `Ui.plate`, `Ui.block`, `Ui.header`.
-- **Glass** (the left tiles, the slots at the bottom, the goal): dark, see-through, same outline.
-- **Windows:** a candy header on a dark body (`Ui.body`). A window's header colour is its own.
+- **Candy** (buttons, prices, headers): a gradient between two full colours (`Ui.vivid`: the light end leans to yellow or cyan, never to gray), three slanted bands of light (one wide, two narrow, as on the Shop's header; never a lighter top half), a thin darker lip along the bottom, a white line inside the edge, a 4 px black outline, round corners. `Ui.plate`, `Ui.block`, `Ui.header`.
+- **Cards** of animals and rewards: the vivid colour of their rarity with rays of light behind the picture (`Ui.rays`). Common is gray as a rarity, so its cards are teal (`Ui.card`). What isn't found yet is the same colour, darker.
+- **Glass** (the left tiles, the slots at the bottom): dark, see-through, same outline.
+- **Windows:** a candy header with its picture and a hard shadow under its name (`Ui.title`), on a deep blue body (`Ui.body`). A window's header colour is its own.
 - No studs, no square corners, no emoji as icons.
 
 ## Colours of buttons
 
 Green: take it or buy it, and it works now. Blue: use or go. Orange: other actions. Red: close or danger. Dark red: can't be paid for yet (`Ui.poor`). Gray: not possible now, already in use or already claimed. Yellow outline: chosen.
 
+## The season's window
+
+`Controllers.PassTheme` has the look of the pass: red header with snow, candy stripes and lights, a berry body, blue tiles for the free lane and gold ones for the paid lane, and ornaments that stick out around the window. As it opens it drops in with sleigh bells, snow slides off it, flakes and candy canes fly out, the ornaments pop up and sway, and the tiles jump in one after the other. With reduced motion everything is simply there. A new season swaps this module.
+
 ## Icons
 
-Thick black outline, two-tone gradient, a small white glint, 512x512 (`icons/`). On tiles they are bigger than fits and stick out over the top.
+Thick black outline, two-tone gradient, a small white glint, 512x512 (`icons/`). The backpack, the gear and the Christmas ones are drawn as SVG in `tools/ui_icons`; `render.sh` there makes the PNGs. On tiles they are bigger than fits and stick out over the top.
 
 ## How a button feels (`Shared.Juice`)
 
@@ -61,6 +66,6 @@ Thick black outline, two-tone gradient, a small white glint, 512x512 (`icons/`).
 - **Left, one column:** Gifts (rainbow edge, a clock or READY! over it), Shop, Inventory, Index, at 84% of their size. On a phone a 2x2 square at the top.
 - **Bottom left:** power, cash.
 - **Bottom centre:** the bat in hand with its dice drawn above it, the companion with its distance.
-- **Top centre:** the area's name inside Roblox's own top bar, under it the goal as one slim pill with a red X inside its right end. It pops once when it can be had and never hops.
+- **Top centre:** the area's name inside Roblox's own top bar, under it the goal as one slim pill with a red X inside its right end: blue, filling up in orange, and all green with a yellow GO! once it can be had. It pops once when it can be had and never hops.
 - **Right, from the top:** one offer, the season pass, invite and settings.
 - **Bottom right:** event, server goal and boosts as text. On a phone they are under the goal.
