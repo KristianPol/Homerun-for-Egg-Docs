@@ -41,7 +41,7 @@ One font, **Fredoka One**, for everything. White, with a round black outline of 
 
 ## Colours of buttons
 
-Green: take it or buy it, and it works now. Blue: use or go. Orange: other actions. Red: close or danger. Dark red: can't be paid for yet (`Ui.poor`). Gray: not possible now, or already in use. Yellow outline: chosen.
+Green: take it or buy it, and it works now. Blue: use or go. Orange: other actions. Red: close or danger. Dark red: can't be paid for yet (`Ui.poor`). Gray: not possible now, already in use or already claimed. Yellow outline: chosen.
 
 ## Icons
 
