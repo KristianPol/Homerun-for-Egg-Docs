@@ -37,7 +37,7 @@ One font, **Fredoka One**, for everything. White, with a round black outline of 
 - **Candy** (buttons, prices, headers): **one flat, full colour, never a gradient** (`Ui.vivid`), a thin darker lip along the bottom, a white line inside the edge, a 4 px black outline, round corners. `Ui.plate`, `Ui.block`, `Ui.header`. A wide button or a header may have one slanted glance of light, no more, and only where no button lies on it, such as behind a window's name: never on the X, on cards or on small buttons (`glance` in `Juice.gloss`).
 - **Cards** of animals and rewards: the vivid colour of their rarity with rays of light behind the picture (`Ui.rays`). Common is gray as a rarity, so its cards are teal (`Ui.card`). What isn't found yet is the same colour, darker.
 - **Glass** (the left tiles, the slots at the bottom): dark, see-through, same outline.
-- **Windows:** a candy header with its picture and a hard shadow under its name (`Ui.title`), on a deep blue body (`Ui.body`). A window's header colour is its own.
+- **Windows are all the same:** a candy header 76 px high with its picture, a hard shadow under its name in size 38 (`Ui.title`, `Ui.top`) and one glance behind the name, on a deep blue body (`Ui.body`), radius 24, a 4 px black outline. The red X is 54 x 54 px, 12 px from the right (`Ui.closer`). Buttons take their colours from `Ui.colors`, and tabs in a header are green when open and calm blue when not (`Ui.tab`). Only the header's colour is a window's own. The windows of MainHUD, DonateSystem and RolesPanel aren't built with `Ui` but look the same. The pass keeps its Christmas colours.
 - No studs, no square corners, no emoji as icons.
 
 ## Colours of buttons
@@ -66,7 +66,7 @@ Thick black outline, flat colours without gradients, a small white glint, uprigh
 - **Left, one column:** Gifts (rainbow edge, a clock or READY! over it), Shop, Inventory, Index, at 84% of their size. On a phone a 2x2 square at the top.
 - **Bottom left:** power, cash.
 - **Bottom centre:** the bat in hand with its dice drawn above it, the companion with its distance.
-- **Top centre:** the area's name inside Roblox's own top bar, under it the goal as one rectangular banner, all of it the button: a picture in a tile, a small heading (NEXT GOAL, READY! TAP TO GO, HUNTING), the goal, a bar with the progress and a red X. Blue, orange for a hunt or a limit, and green with a light crossing it every few seconds once it can be had. It pops once then and never hops.
+- **Top centre:** inside Roblox's own top bar, so nothing lies on the view: the goal, or the area's name while somebody bats. The goal is one bar, all of it the button: a picture in a tile, a few words, how far they are, and an X. The bar itself fills up in orange. Blue, orange for a hunt or a limit, green with a light crossing it once it can be had. It pops once then and never hops. Within 26 studs of the group chest it leaves the screen, so nothing is in front of the chest.
 - **Right, from the top:** one offer, the season pass, invite and settings, and under them BASE while the player is away from their stable.
 - **When a window opens or somebody bats**, everything leaves over its own side of the screen and comes back in after it (`Ui.slide`); with reduced motion it is simply gone. Power and cash stay.
 - **Bottom right:** event, server goal, friend bonus and boosts as text. On a phone they are under the goal.
