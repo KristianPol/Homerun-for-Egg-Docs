@@ -128,6 +128,8 @@ dice luck = all faces multiplied together x how many dice are equal
 
 Ten sixes, with the Celestial Bat, give x604,661,760. The numbers are meant to be huge. Which dice each bat rolls is in section 5.
 
+**Lucky Swing** (Robux, one use). The next hit has no dice: its luck is x1,000,000, or twice the best roll of the bat in hand if that is more (`Dice.lucky`), so always more than six dice can roll (x279,936). It is used up by the next swing, kept in the save until then (`luckySwings`), and shown among the timers. Timing, the 2x Luck pass, boosts and events multiply it as usual. In place of the dice the luck shoots up in front of turning rays (`playLucky` in `DiceRoll`, `Journey.lucky` seconds).
+
 **The trail** (`Controllers.BallCharge`) grows along the way: two ribbons spiral behind the batter's hit, more in the colour of the animal's rarity after the companion's, and with every die it gets more ribbons, more speed and more light. From x1,000 dice luck it is a rainbow.
 
 **The ball.**
@@ -369,7 +371,7 @@ What moves is in the folder `Live` of the model. The server leaves it out; every
 
 The HUD windows come from the UIverse kits, connected to this game's own server code and restyled (`DESIGN.md`).
 
-**One Gifts button.** Daily, playtime, the wheel, codes and the group reward are tabs of one window. The button counts what is ready to take and opens the tab that has it; with nothing ready it shows the time until the next gift. On the right, one banner at a time offers spins, x2 Money or the cash pack and changes every 8 seconds, but not under a pointer.
+**One Gifts button.** Daily, playtime, the wheel, codes and the group reward are tabs of one window. The button counts what is ready to take and opens the tab that has it; with nothing ready it shows the time until the next gift. On the right, one banner at a time offers the Lucky Swing, x2 Money or x2 Luck and changes every 8 seconds, but not under a pointer.
 
 **Cash rewards grow with the player.** Daily, playtime, wheel, group and code cash is worth some minutes of what the player's own stable makes, without a running boost, and has a small minimum (`Seconds` and `Cash` in `Config.Hud`, worked out in `Logic.Worth`, as in the season pass). The windows show the player's own amounts. Cash packs for Robux are fixed.
 
@@ -383,7 +385,7 @@ The HUD windows come from the UIverse kits, connected to this game's own server 
 - **Donation shows,** seen by the whole server and bigger with the amount: every donation drops a crate by parachute with the donor's picture, 500 Robux adds a blimp and confetti, 1,000 a rocket and fireworks, 10,000 a falling meteor.
 - **Settings:** Music and SFX sliders, each with its own mute button. They last until the player leaves the game.
 
-Robux cash and spins lead to chance-based rewards, so players whose region restricts paid random items can't buy them. That includes the season pass and its tiers, which hold cash and luck. Bat skins and stables are always the same item, so everyone can buy them. Keep that check.
+Robux cash and spins lead to chance-based rewards, so players whose region restricts paid random items can't buy them. That includes the season pass and its tiers, which hold cash and luck, and the Lucky Swing and 2x Luck pass (`Luck` in `Config.Hud`), which such players don't see at all. The Lucky Swing's card shows its odds for the player's bat in the farthest section they have reached, so its banner opens the shop. Bat skins and stables are always the same item, so everyone can buy them. Keep that check.
 
 ## 7. Look, sound and map
 
@@ -474,15 +476,16 @@ Both take the group ID above.
 
 Before setting the second one: the group's Admin role is rank 254, and `TagConfig` gives rank 254 the **Developer** tag. To show **Admin** instead, raise Developer's `MinRank` to 255 (Owner, listed first, still wins at 255). `UserIds` in the same file gives a tag to specific people, for example YouTubers.
 
-### Game pass: 1
+### Game passes: 2
 
 In `ReplicatedStorage.Shared.Config.Hud`, `Products.<key>.Id`.
 
 | Key | Gives | Price | ID |
 |---|---|---|---|
 | `x2Money` | 2x cash from hits and stable income, forever | 199 | `2130546346` |
+| `x2Luck` | 2x the luck of every hit, forever | 299 | `2130685371` |
 
-### Developer products, shop: 15
+### Developer products, shop: 18
 
 Same file and field as the game pass.
 
@@ -505,6 +508,7 @@ Same file and field as the game pass.
 | `StablePirate` | the Pirate Ship stable | 299 | `3750254630` |
 | `StableSpace` | the Space Base stable | 399 | `3750254635` |
 | `StableDragon` | the Dragon's Lair stable | 499 | `3750254640` |
+| `LuckySwing` | 1 Lucky Swing | 20 | `3750493364` |
 
 The real price is the one set in the Creator Dashboard; `Price` in `Config.Hud` matches it and is shown until Roblox's product info loads (and on the right-side offer buttons).
 
@@ -584,7 +588,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 
 Studio sessions don't save player progress, unless `ServerStorage` has the attribute `UseLiveSaves = true`, which writes to real players' records.
 
-**Studio chat commands:** `/power 500`, `/cash 5000` (or `1e256`), `/luck 50`, `/egg SpaceSecret`, `/animal Lion Giant Gold`, `/fill`, `/afk`, `/points 50`, `/skin Santa`, `/stable StableIce` (or `None`), `/season pass` (the paid lane for free), `/season reset`, `/restart` (shows the window that offers to start over).
+**Studio chat commands:** `/power 500`, `/cash 5000` (or `1e256`), `/luck 50`, `/egg SpaceSecret`, `/animal Lion Giant Gold`, `/fill`, `/afk`, `/points 50`, `/skin Santa`, `/stable StableIce` (or `None`), `/season pass` (the paid lane for free), `/season reset`, `/lucky 3` (Lucky Swings), `/restart` (shows the window that offers to start over).
 
 ## 11. Rules for working on the game
 
