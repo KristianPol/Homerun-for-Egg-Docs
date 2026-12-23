@@ -496,8 +496,8 @@ Same file and field as the game pass.
 | `Spin5` | 5 spins, on the wheel's window | 59 | `3750506973` |
 | `Spin10` | 10 spins, on the wheel's window | 99 | `3750506982` |
 | `Spins1` | 1 spin | 19 | `3749451420` |
-| `Spins3` | 3 spins | 49 | `3749451425` |
-| `Spins10` | 10 spins | 149 | `3749451432` |
+| `Spins3` | 3 spins | 39 | `3749451425` |
+| `Spins10` | 10 spins | 99 | `3749451432` |
 | `Spins50` | 50 spins | 499 | `3749451478` |
 | `Cash24K` | 24,000 cash | 29 | `3749451486` |
 | `Cash200K` | 200,000 cash | 149 | `3749451490` |
