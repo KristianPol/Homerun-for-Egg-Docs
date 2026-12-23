@@ -629,14 +629,14 @@ After adding IDs, save and publish the place, then check each purchase window sh
 
 | File | Role | Size |
 |---|---|---|
-| `branding/logo_christmas.png` | Christmas game/group icon (Santa-hat Bacon Hair + candy-cane bat + rainbow `?` egg) | `1024×1024` |
-| `branding/logo_normal.png` | Normal game icon (Bacon Hair + golden bat + rainbow `?` egg) | `1024×1024` |
+| `branding/logo_christmas.png` | Christmas game/group icon (Santa-hat Bacon Hair + candy cane bat + rainbow `?` egg in the snow), for the season until 22 January 2027 | `1024×1024` |
+| `branding/logo_normal.png` | Normal game icon (Bacon Hair + Golden bat + rainbow `?` egg) | `1024×1024` |
 | `branding/thumbnail_4_noob_vs_pro.png` | Thumbnail (NOOB with the wooden bat, a chick and `10m`, against PRO with the Galaxy bat, a Dragon and `2,000m!`) | `1920×1080` |
 | `branding/thumbnail_3_crater_mystery.png` | Thumbnail (Volcano crater + black mystery `?` egg + `1 in ???`) | `1920×1080` |
 | `branding/thumbnail_2_evolution.png` | Thumbnail (`100m → 2,000m!` split screen + `$5,000,000/s!`) | `1920×1080` |
 | `branding/thumbnail_1_valley.png` | Thumbnail (Bacon Hair mid-swing with the Golden bat down the valley) | `1920×1080` |
 
-Since 2026-12-23 the thumbnails are in the cube style, rendered in Blender from the game's own cube models. The two icons are still in the old style.
+Since 2026-12-23 the icons and thumbnails are in the cube style, rendered in Blender from the game's own cube models.
 
 ## 10. How the code is organised
 
