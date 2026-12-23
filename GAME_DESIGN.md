@@ -128,7 +128,7 @@ dice luck = all faces multiplied together x how many dice are equal
 
 Ten sixes, with the Celestial Bat, give x604,661,760. The numbers are meant to be huge. Which dice each bat rolls is in section 5.
 
-**Lucky Swing** (Robux, one use). The next hit has no dice: its luck is x1,000,000, or twice the best roll of the bat in hand if that is more (`Dice.lucky`), so always more than six dice can roll (x279,936). It is used up by the next swing, kept in the save until then (`luckySwings`), and shown among the timers. Timing, the 2x Luck pass, boosts and events multiply it as usual. In place of the dice the luck shoots up in front of turning rays (`playLucky` in `DiceRoll`, `Journey.lucky` seconds).
+**Lucky Swing** (Robux, one use). The next hit has no dice: its luck is twice the best roll of the bat in hand (`Dice.lucky`), from x12 with the Wooden Bat to x1,209,323,520 with the Celestial Bat, so it grows with the player. It is used up by the next swing, kept in the save until then (`luckySwings`), and shown among the timers. Timing, the 2x Luck pass, boosts and events multiply it as usual. In place of the dice the luck shoots up in front of turning rays (`playLucky` in `DiceRoll`, `Journey.lucky` seconds).
 
 **The trail** (`Controllers.BallCharge`) grows along the way: two ribbons spiral behind the batter's hit, more in the colour of the animal's rarity after the companion's, and with every die it gets more ribbons, more speed and more light. From x1,000 dice luck it is a rainbow.
 
