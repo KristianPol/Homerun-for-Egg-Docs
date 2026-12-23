@@ -34,7 +34,7 @@ One font, **Fredoka One**, for everything. White, with a round black outline of 
 
 ## Surfaces
 
-- **Candy** (buttons, prices, headers): a gradient between two full colours (`Ui.vivid`: the light end leans to yellow or cyan, never to gray), three slanted bands of light (one wide, two narrow, as on the Shop's header; never a lighter top half), a thin darker lip along the bottom, a white line inside the edge, a 4 px black outline, round corners. `Ui.plate`, `Ui.block`, `Ui.header`.
+- **Candy** (buttons, prices, headers): **one flat, full colour, never a gradient** (`Ui.vivid`), a thin darker lip along the bottom, a white line inside the edge, a 4 px black outline, round corners. `Ui.plate`, `Ui.block`, `Ui.header`. A wide button or a header may have one slanted glance of light, no more, and only where nothing lies on it: never on the X, on cards or on small buttons (`glance` in `Juice.gloss`).
 - **Cards** of animals and rewards: the vivid colour of their rarity with rays of light behind the picture (`Ui.rays`). Common is gray as a rarity, so its cards are teal (`Ui.card`). What isn't found yet is the same colour, darker.
 - **Glass** (the left tiles, the slots at the bottom): dark, see-through, same outline.
 - **Windows:** a candy header with its picture and a hard shadow under its name (`Ui.title`), on a deep blue body (`Ui.body`). A window's header colour is its own.
@@ -46,11 +46,11 @@ Green: take it or buy it, and it works now. Blue: use or go. Orange: other actio
 
 ## The season's window
 
-`Controllers.PassTheme` has the look of the pass: red header with snow, candy stripes and lights, a berry body, blue tiles for the free lane and gold ones for the paid lane, and ornaments that stick out around the window. As it opens it drops in with sleigh bells, snow slides off it, flakes and candy canes fly out, the ornaments pop up and sway, and the tiles jump in one after the other. With reduced motion everything is simply there. A new season swaps this module.
+`Controllers.PassTheme` has the look of the pass: red header with snow, candy stripes and lights, a berry body, blue tiles for the free lane and gold ones for the paid lane, and ornaments that stick out around the window. As it opens a snowstorm blows over the whole screen, large crystals in front and small ones behind. The window drops out of it with sleigh bells, buried under packed snow, and lands with a splash of powder, crystals and candy canes. The snow breaks up into lumps that slide off, the ornaments pop up and sway, and the tiles jump in one after the other. With reduced motion everything is simply there. A new season swaps this module.
 
 ## Icons
 
-Thick black outline, two-tone gradient, a small white glint, 512x512 (`icons/`). The backpack, the gear and the Christmas ones are drawn as SVG in `tools/ui_icons`; `render.sh` there makes the PNGs. On tiles they are bigger than fits and stick out over the top.
+Thick black outline, flat colours without gradients, a small white glint, upright, 512x512 (`icons/`). The backpack, the gear and the Christmas ones are drawn as SVG in `tools/ui_icons`; `render.sh` there makes the PNGs. On tiles they are bigger than fits and stick out over the top.
 
 ## How a button feels (`Shared.Juice`)
 
