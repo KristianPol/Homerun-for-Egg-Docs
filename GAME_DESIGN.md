@@ -52,6 +52,8 @@ There are no rebirths, no trading and no equipping of animals: every animal in t
 | Good | up to 6 sweet spots | x1 |
 | Weak | anything else | x1 |
 
+Players see distances in **meters**, and one stud is shown as one meter, so no number changes. This document and the scripts go on calling them studs.
+
 **Distance**, clamped to 5 to 100,000 studs:
 
 ```
