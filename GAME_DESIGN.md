@@ -333,6 +333,14 @@ Everyone sees the ball a player hits; balls in training stay plain. Decorations 
 
 Each skin is a model in `Assets.Stables`, built in the stable's own space (`StableMap`). `ServerStorage.StableTemplate` holds only what works: ground, training lane, signs. `Shared.StableSkins` swaps the rest, and moves the Big Christmas Tree to where it fits each roof (the model's `Tree` and `TreeScale` attributes). The Little Barn and the Grand Barn take the colours of their place in the lobby.
 
+The three stables from the shop are the only ones that move:
+
+- **Pirate Ship:** the ship rocks on its waves, sails and flags blow, four cannons fire one after another, a kraken's arms sway around it, a parrot circles the masts and the treasure chest opens and shuts.
+- **Space Base:** the rocket takes off, flies out of sight and lands again. A flying saucer borrows a cow, an alien waves from the dome, and the ring, the dish and the lights keep turning.
+- **Dragon's Lair:** a dragon sits on the volcano, breathes fire, and once a round flies over the stable and lands again. Lava runs down the mountain, whose own eyes blink, and an egg rocks on the treasure.
+
+What moves is in the folder `Live` of the model. The server leaves it out; every player's device builds and moves its own (`Shared.StableRig` with one module of movements for each skin, `Controllers.StableLife`). All players see the same moment by the shared clock. Stables far from the camera move less often or stand still. The moving parts never collide; what players can bump into is in the rest of the model, partly unseen. The models from before are in `ServerStorage.StableSkinsBackup`.
+
 ## 6. Rewards and shop window
 
 **Season pass** (Pass button, top left). 30 tiers with a free and a paid lane. The first season, Christmas, runs from 22 December 2026 to 22 January 2027, midnight UTC. All of it is in `Config.Season`. The window's Christmas look (snow, lights, candy stripes, colours) is in `Controllers.PassTheme`; a new season needs its own.
@@ -549,7 +557,7 @@ After adding IDs, save and publish the place, then check each purchase window sh
 | Add animals | A line of exactly three names (60%, 30% and 10% class) under a rarity in `Config.Animals`, and a body for each in the section's or tier's module of `AnimalBodies`. The ID is the name without spaces and is saved with every animal, so to rename one keep its old ID in brackets: `Lava Lamp (LavaFox)` |
 | Add a bonus to luck, money or power | `Stats.register(...)` from a service |
 | Add a bat skin | An entry in `Config.Skins`; for Robux also a product in `Config.Hud`, for the pass also a tier in `Config.Season` |
-| Add a stable skin | A model in `Assets.Stables` in stable space, with the attributes of the others, and an entry with the same ID in `Config.Looks`: `Robux` with a product in `Config.Hud` and a card in `MainHUD.ShopMenu` (`Controllers.StableShop` draws its picture), or a tier in `Config.Season`. `StableSkins_Test` checks that it stays on its plot and leaves the gate open |
+| Add a stable skin | A model in `Assets.Stables` in stable space, with the attributes of the others, and an entry with the same ID in `Config.Looks`: `Robux` with a product in `Config.Hud` and a card in `MainHUD.ShopMenu` (`Controllers.StableShop` draws its picture), or a tier in `Config.Season`. `StableSkins_Test` checks that it stays on its plot and leaves the gate open. To make it move, add a folder `Live` with a Model for each joint and a module of the same name in `Shared.StableRig` |
 | Add a remote | Its name in `Net`; check every value and rate-limit it on the server |
 | Make sections harder or pay more | `HARDER` and `PAYS` in `Config.Zones` |
 | Change how long areas take | `Config.Reach`, and the prices in `Config.Bats`, `Logic.Training` and `Logic.Stable` with it |
