@@ -480,11 +480,19 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 | Inventory | B | Y | button |
 | 2x circle | click it | L1 | tap it |
 | Close a window | its X | B | its X |
-| Roles panel, if allowed | H | - | its button |
+| Buttons around the screen | click | D-pad towards them, then A; B lets go | tap |
+| Sound sliders | drag | left and right on the bar, A mutes | drag |
+| Roles panel, if allowed | H | D-pad to its button | its button |
 
 - The look and the feel of the interface are in `DESIGN.md`, who it is for in `PRODUCT.md`. `Controllers.Ui` draws it, `Shared.Juice` makes every button lift, squash, spring and spark, and `Controllers.Timers` holds the text lines in the corner. A button with the attribute `Tempt` hops: use it only for something that can be taken or afforded now.
 - The two slots at the bottom show the bat in hand with its dice and the companion with its distance. The dice are drawn, not written. Pressing a slot opens that tab of the inventory. BAT shows the bat with its dice and the luck they give, above its skins. Dice can't be upgraded by themselves: better bats have better dice.
 - One window is open at a time. While one is open nothing counts as a swing and the HUD's buttons are hidden, and while batting the menus step aside. Screens shorter than 500 pixels (phones) get a tighter layout that keeps the thumbstick and jump button free.
+- **Consoles and controllers** (`Controllers.Gamepad`). A and B are Cross and Circle on a PlayStation.
+  - In an open window a button is always selected. When its list is drawn anew, the button now in that place is.
+  - Never write the name of a controller's button: `Ui.key` and `Ui.glyph` give the name and picture for the controller in hand.
+  - Anything that is dragged or only reacts to a pointer needs a way with a controller too.
+  - On a television (`Shared.Tv`) 4.5% of the screen stays free at every side and everything is a little larger. Roblox's chat window is off there, as Roblox asks for consoles.
+  - Studio's device simulator has a PS5: it shows PlayStation buttons and the television layout.
 - **Phones.** Four rules, all found broken on 2026-12-23:
   - A window's frame has no `ZIndex` of its own. Our screens draw by `ZIndex` alone, so a frame at 2 lies in front of its own buttons at 1 and swallows every tap, although nothing is seen of it.
   - A screen that holds a high window tells `Ui.screen` its height, so all of the window fits on a phone.
