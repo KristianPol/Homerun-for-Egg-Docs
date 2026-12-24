@@ -60,6 +60,8 @@ Green: take it or buy it, and it works now. Blue: use or go. Orange: other actio
 - **Text:** three centred lines: who and which rarity, the animal, the odds. They shrink to fit and are never cut off.
 - Not like Christmas, although the rest of the game is: no stitches, twinkling stars or golden rays.
 
+**No open holes in outlined text:** Roblox leaves the small holes in 8, 6, 9, a, e and the like open when an outline is thicker than they are. `Controllers.Outlines` closes them by itself, for every text in Fredoka One with a dark outline: it lays a copy with an outline of 1/17 of the text's size on top (`OutlineFill`). Nothing has to be done for a new text.
+
 **Nothing runs through a number:** marks of a progress bar stand under it, not in it, as in the Index.
 
 ## Icons
