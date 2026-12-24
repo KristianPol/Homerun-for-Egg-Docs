@@ -60,9 +60,11 @@ Green: take it or buy it, and it works now. Blue: use or go. Orange: other actio
 - **Text:** three centred lines: who and which rarity, the animal, the odds. They shrink to fit and are never cut off.
 - Not like Christmas, although the rest of the game is: no stitches, twinkling stars or golden rays.
 
+**Nothing runs through a number:** marks of a progress bar stand under it, not in it, as in the Index.
+
 ## Icons
 
-Thick black outline, flat colours without gradients, a small white glint, upright, 512x512 (`icons/`). The backpack, the gear and the Christmas ones are drawn as SVG in `tools/ui_icons`; `render.sh` there makes the PNGs. Those of the rare find popup are there too (`find_*`); its shell and flecks are drawn by `draw_pixels.py`. They are white and grey, and the game lays the colour over them. On tiles they are bigger than fits and stick out over the top.
+Thick black outline, flat colours without gradients, a small white glint, upright, 512x512 (`icons/`). A picture shows what one gets: the wheel for spins, more and more cash for cash. Power is a flexed arm (`power_arm`). The backpack, the gear, the arm, GO HIT and the Christmas ones are drawn as SVG in `tools/ui_icons`; `render.sh` there makes the PNGs. Those of the rare find popup are there too (`find_*`); its shell and flecks are drawn by `draw_pixels.py`. They are white and grey, and the game lays the colour over them. On tiles they are bigger than fits and stick out over the top.
 
 ## How a button feels (`Shared.Juice`)
 
