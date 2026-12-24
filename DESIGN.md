@@ -5,8 +5,8 @@ colors:
   text: "#FFFFFF"
   glass-top: "#969EB0"
   glass-bottom: "#3A4052"
-  window-top: "#3A3F5C"
-  window-bottom: "#1E2032"
+  window-top: "#384AB2"
+  window-bottom: "#222468"
   slot: "#141826"
   green: "#3CC83C"
   blue: "#3282F5"
@@ -26,7 +26,7 @@ rounded:
 
 # Design
 
-Candy over dark glass. Everything pressable is a glossy sweet; everything else is quiet dark glass or bare text.
+Bright candy. Everything pressable is a glossy sweet in a full, saturated colour; the HUD's left tiles are dark glass and numbers are bare text. The Shop and the Daily Rewards set the level: nothing in a window is grayish unless it can't be used.
 
 ## Type
 
@@ -34,18 +34,34 @@ One font, **Fredoka One**, for everything. White, with a round black outline of 
 
 ## Surfaces
 
-- **Candy** (buttons, prices, headers): a gradient from a slightly lighter shade to the colour, a shine over the top half, a darker lip along the bottom, a light line inside the edge, a 4 px black outline, round corners. `Ui.plate`, `Ui.block`, `Ui.header`.
-- **Glass** (the left tiles, the slots at the bottom, the goal): dark, see-through, same outline.
-- **Windows:** a candy header on a dark body (`Ui.body`). A window's header colour is its own.
+- **Candy** (buttons, prices, headers): **one flat, full colour, never a gradient** (`Ui.vivid`; the popup of a rare find is the only exception), a thin darker lip along the bottom, a white line inside the edge, a 4 px black outline, round corners. `Ui.plate`, `Ui.block`, `Ui.header`. A wide button or a header may have one slanted glance of light, no more, and only where no button lies on it, such as behind a window's name: never on the X, on cards or on small buttons (`glance` in `Juice.gloss`).
+- **Cards** of animals and rewards: the vivid colour of their rarity with rays of light behind the picture (`Ui.rays`). Common is gray as a rarity, so its cards are teal (`Ui.card`). What isn't found yet is the same colour, darker.
+- **Glass** (the left tiles, the slots at the bottom): dark, see-through, same outline.
+- **Windows are all the same:** a candy header 76 px high with its picture, a hard shadow under its name in size 38 (`Ui.title`, `Ui.top`) and one glance behind the name, on a deep blue body (`Ui.body`), radius 24, a 4 px black outline. The red X is 54 x 54 px, 12 px from the right (`Ui.closer`). Buttons take their colours from `Ui.colors`, and tabs in a header are green when open and calm blue when not (`Ui.tab`). Only the header's colour is a window's own. The windows of MainHUD, DonateSystem and RolesPanel aren't built with `Ui` but look the same. The pass keeps its Christmas colours.
 - No studs, no square corners, no emoji as icons.
 
 ## Colours of buttons
 
 Green: take it or buy it, and it works now. Blue: use or go. Orange: other actions. Red: close or danger. Dark red: can't be paid for yet (`Ui.poor`). Gray: not possible now, already in use or already claimed. Yellow outline: chosen.
 
+## The season's window
+
+`Controllers.PassTheme` has the look of the pass: red header with snow, candy stripes and lights, a berry body, blue tiles for the free lane and gold ones for the paid lane, and ornaments that stick out around the window. As it opens a snowstorm blows over the whole screen, large crystals in front and small ones behind. The window drops out of it with sleigh bells, with snow lying on it as on a roof, and lands in a puff of powder. The snow gives a little, stops, and then slides off in one sheet, trailing powder. The ornaments pop up and sway, and the tiles jump in one after the other. With reduced motion everything is simply there. A new season swaps this module.
+
+## The popup of a rare find
+
+`Controllers.RareFind`. It is shown to the whole server, so it is loud but small: one card of 680 x 160 at the top, nothing of it pressable.
+
+- **Card:** a gradient from a light to a deep tone of the rarity's own colour, with dark and light flecks like the grain of a ruby, a 5 px black outline and a darker line inside. The five colours of each rarity are in `LOOKS`. Common is silver here.
+- **Corner:** an explosion of three layers, deep outside and almost white inside, and before it the animal in 3D. It stands on the rim of the shell, never sunk into it, and has a fat black outline (`outlined`: black copies of the model behind it).
+- **Shell:** pixels, to go with the cube models.
+- **Sign:** HOMERUN! on a tilted bat with a black grip.
+- **Text:** three centred lines: who and which rarity, the animal, the odds. They shrink to fit and are never cut off.
+- Not like Christmas, although the rest of the game is: no stitches, twinkling stars or golden rays.
+
 ## Icons
 
-Thick black outline, two-tone gradient, a small white glint, 512x512 (`icons/`). On tiles they are bigger than fits and stick out over the top.
+Thick black outline, flat colours without gradients, a small white glint, upright, 512x512 (`icons/`). The backpack, the gear and the Christmas ones are drawn as SVG in `tools/ui_icons`; `render.sh` there makes the PNGs. Those of the rare find popup are there too (`find_*`); its shell and flecks are drawn by `draw_pixels.py`. They are white and grey, and the game lays the colour over them. On tiles they are bigger than fits and stick out over the top.
 
 ## How a button feels (`Shared.Juice`)
 
@@ -61,6 +77,7 @@ Thick black outline, two-tone gradient, a small white glint, 512x512 (`icons/`).
 - **Left, one column:** Gifts (rainbow edge, a clock or READY! over it), Shop, Inventory, Index, at 84% of their size. On a phone a 2x2 square at the top.
 - **Bottom left:** power, cash.
 - **Bottom centre:** the bat in hand with its dice drawn above it, the companion with its distance.
-- **Top centre:** the area's name inside Roblox's own top bar, under it the goal as one slim pill with a red X inside its right end. It pops once when it can be had and never hops.
-- **Right, from the top:** one offer, the season pass, invite and settings.
-- **Bottom right:** event, server goal and boosts as text. On a phone they are under the goal.
+- **Top centre:** inside Roblox's own top bar, so nothing lies on the view: the goal, or the area's name while somebody bats. The goal is one bar, all of it the button: a picture in a tile, a few words, how far they are, and an X. The bar itself fills up in orange. Blue, orange for a hunt or a limit, green with a light crossing it once it can be had. It pops once then and never hops. Within 20 studs of the group chest it leaves the screen, so nothing is in front of the chest.
+- **Right, from the top:** one offer, the season pass, invite and settings, and under them BASE while the player is away from their stable.
+- **When a window opens or somebody bats**, everything leaves over its own side of the screen and comes back in after it (`Ui.slide`); with reduced motion it is simply gone. Power and cash stay.
+- **Bottom right:** event, server goal, friend bonus and boosts as text. On a phone they are under the goal.
