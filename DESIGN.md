@@ -48,9 +48,20 @@ Green: take it or buy it, and it works now. Blue: use or go. Orange: other actio
 
 `Controllers.PassTheme` has the look of the pass: red header with snow, candy stripes and lights, a berry body, blue tiles for the free lane and gold ones for the paid lane, and ornaments that stick out around the window. As it opens a snowstorm blows over the whole screen, large crystals in front and small ones behind. The window drops out of it with sleigh bells, with snow lying on it as on a roof, and lands in a puff of powder. The snow gives a little, stops, and then slides off in one sheet, trailing powder. The ornaments pop up and sway, and the tiles jump in one after the other. With reduced motion everything is simply there. A new season swaps this module.
 
+## The popup of a rare find
+
+`Controllers.RareFind`. It is shown to the whole server, so it is loud but small: one card of 680 x 160 at the top, nothing of it pressable.
+
+- **Card:** a gradient from a light to a deep tone of the rarity's own colour, with dark and light flecks like the grain of a ruby, a 5 px black outline and a darker line inside. The five colours of each rarity are in `LOOKS`. Common is silver here.
+- **Corner:** an explosion of three layers, deep outside and almost white inside, and before it the animal in 3D. It stands on the rim of the shell, never sunk into it, and has a fat black outline (`outlined`: black copies of the model behind it).
+- **Shell:** pixels, to go with the cube models.
+- **Sign:** HOMERUN! on a tilted bat with a black grip.
+- **Text:** three centred lines: who and which rarity, the animal, the odds. They shrink to fit and are never cut off.
+- Not like Christmas, although the rest of the game is: no stitches, twinkling stars or golden rays.
+
 ## Icons
 
-Thick black outline, flat colours without gradients, a small white glint, upright, 512x512 (`icons/`). The backpack, the gear and the Christmas ones are drawn as SVG in `tools/ui_icons`; `render.sh` there makes the PNGs. On tiles they are bigger than fits and stick out over the top.
+Thick black outline, flat colours without gradients, a small white glint, upright, 512x512 (`icons/`). The backpack, the gear and the Christmas ones are drawn as SVG in `tools/ui_icons`; `render.sh` there makes the PNGs. Those of the rare find popup are there too (`find_*`); its shell and flecks are drawn by `draw_pixels.py`. They are white and grey, and the game lays the colour over them. On tiles they are bigger than fits and stick out over the top.
 
 ## How a button feels (`Shared.Juice`)
 
