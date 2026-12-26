@@ -39,6 +39,11 @@ One font, **Fredoka One**, for everything. White, with a round black outline of 
 - **Rarities** (`Config.Rarities`), strong and all different, never pale: Common silver, Uncommon green, Rare blue, Epic purple, Legendary orange, Mythical red, Divine gold, Celestial cyan, Secret indigo, Transcendent pink. Cards, eggs, names, sparks and trails take them from there; only the popup of a rare find has its own shades (`LOOKS` in `Controllers.RareFind`).
 - **Glass** (the left tiles, the slots at the bottom, the guide's box for new players): dark, see-through, same outline.
 - **Windows are all the same:** a candy header 76 px high with its picture, a hard shadow under its name in size 38 (`Ui.title`, `Ui.top`) and one glance behind the name, on a deep blue body (`Ui.body`), radius 24, a 4 px black outline. The red X is 54 x 54 px, 12 px from the right (`Ui.closer`). Buttons take their colours from `Ui.colors`, and tabs in a header are green when open and calm blue when not (`Ui.tab`). Only the header's colour is a window's own. The windows of MainHUD and RolesPanel aren't built with `Ui` but look the same. The pass keeps its Christmas colours.
+- **How large a window is** comes from `Shared.Logic.WindowFit` alone, never from a number in the window: it fills 86% of the height (94% on screens lower than 450 px) and at most 96% of the width. `Ui.screen(name, order, tall, wide)` does it for windows built with `Ui`, `Shared.WindowSize` for those of MainHUD. The four gift windows are all 740 x 564, so nothing jumps when players go from one to the next.
+- **Behind every window** the world is blurred and half dark (`Controllers.Menus`, screens listed in `CALM`), always the same. A window grows in as it opens, not with reduced motion.
+- **The Shop has tabs** (`Controllers.ShopTabs`): SPINS, PASSES, STABLES, MONEY and CODES scroll to their part, and the part in view is green. They have no yellow outline, because the header is gold.
+- **The Inventory shows its free places** as dark tiles (24 at most), and what an animal gives as three bars: CASH, TRAINING, DISTANCE.
+- Rays that turn on a card lie in a CanvasGroup with the corner of the card: a clipping frame cuts square.
 - No studs, no square corners, no emoji as icons.
 
 ## Colours of buttons
@@ -82,7 +87,7 @@ Thick black outline, flat colours without gradients, a small white glint, uprigh
 - **Left, one column:** Gifts (rainbow edge, a clock or READY! over it), Shop, Inventory, Index, at 84% of their size. On a phone a 2x2 square at the top.
 - **Bottom left:** power, cash.
 - **Bottom centre:** the bat in hand with its dice drawn above it, the companion with its distance.
-- **Top centre:** inside Roblox's own top bar, so nothing lies on the view: the area's name while somebody bats, and what players hunt or limit themselves, as one bar with a picture, a few words and an X. New players have the guide's box under it instead: dark, see-through glass, a large picture, four words at most in size 42 with the one that counts in yellow, and a green bar. After the guide there is nothing (no next goal).
+- **Top centre:** inside Roblox's own top bar, so nothing lies on the view: the area's name while somebody bats, and what players hunt or limit themselves, as one bar with a picture, a few words and an X. New players have the guide's box under it instead: dark, see-through glass, a large picture, four words at most in size 42 with the one that counts in yellow, and a green bar. On a narrow screen such as a tablet the box moves left, off the offer. After the guide there is nothing (no next goal).
 - **Right, from the top:** one offer, the season pass, invite and settings, and under them BASE while the player is away from their stable.
-- **When a window opens or somebody bats**, everything leaves over its own side of the screen and comes back in after it (`Ui.slide`); with reduced motion it is simply gone. Power and cash stay.
-- **Bottom right:** event, server goal, friend bonus and boosts as text. On a phone they are under the goal.
+- **When a window opens or somebody bats**, everything leaves over its own side of the screen and comes back in after it (`Ui.slide`); with reduced motion it is simply gone. Power and cash stay, unless the window would lie on their numbers, as on a tablet.
+- **Bottom right:** event, server goal, friend bonus and boosts as text. On a phone they stand on the left of the jump button, never in the middle of the screen.
