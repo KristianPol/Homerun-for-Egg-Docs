@@ -496,9 +496,15 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
 | Sound sliders | drag | left and right on the bar, A mutes | drag |
 | Roles panel, if allowed | H | D-pad to its button | its button |
 
-- The look and the feel of the interface are in `DESIGN.md`, who it is for in `PRODUCT.md`. `Controllers.Ui` draws it, `Shared.Juice` makes every button lift, squash, spring and spark, and `Controllers.Timers` holds the text lines in the corner. A button with the attribute `Tempt` hops: use it only for something that can be taken or afforded now.
+- The look and the feel of the interface are in `DESIGN.md`, who it is for in `PRODUCT.md`. `Controllers.Ui` draws it, `Shared.Juice` makes every button lift, squash, spring and spark, and `Controllers.Timers` holds the text lines in the bottom right corner: events, boosts, the server's goal and friends. On a phone they stand on the left of the jump button, wherever Roblox puts it. A button with the attribute `Tempt` hops: use it only for something that can be taken or afforded now.
 - The two slots at the bottom show the bat in hand with its dice and the companion with its distance. The dice are drawn, not written. Pressing a slot opens that tab of the inventory. BAT shows the bat with its dice and the luck they give, above its skins. Dice can't be upgraded by themselves: better bats have better dice.
 - One window is open at a time. While one is open nothing counts as a swing and the HUD's buttons are hidden, and while batting the menus step aside. Screens shorter than 500 pixels (phones) get a tighter layout that keeps the thumbstick and jump button free.
+- **Windows since 2026-12-26.** `Logic.WindowFit` alone decides how large a window is, from the size of the screen, so none has a size of its own for phones. `Controllers.Menus` blurs and darkens the world behind every window listed in `CALM`, and lets it grow in. It also hides the power and cash while a window would lie on their numbers.
+  - Daily, Playtime, Wheel and Group are all 740 x 564, with their row of buttons beside them.
+  - The Shop has the tabs SPINS, PASSES, STABLES, MONEY and CODES (`Controllers.ShopTabs`). A tab scrolls to its part, and the tab of the part in view is green.
+  - The Inventory shows free places as dark tiles, 24 at most, and an animal's cash, training and distance as three bars.
+  - On a narrow screen such as a tablet the guide's box moves left, so it doesn't lie on the offer.
+  - `MainHUD` reaches the player later than the controllers start. A controller that needs it at the start waits for it in a thread of its own: an error there stops every controller after it.
 - **Consoles and controllers** (`Controllers.Gamepad`). A and B are Cross and Circle on a PlayStation.
   - In an open window a button is always selected. When its list is drawn anew, the button now in that place is.
   - Never write the name of a controller's button: `Ui.key` and `Ui.glyph` give the name and picture for the controller in hand.
@@ -507,7 +513,7 @@ Robux cash and spins lead to chance-based rewards, so players whose region restr
   - Studio's device simulator has a PS5: it shows PlayStation buttons and the television layout.
 - **Phones.** Four rules, all found broken on 2026-12-23:
   - A window's frame has no `ZIndex` of its own. Our screens draw by `ZIndex` alone, so a frame at 2 lies in front of its own buttons at 1 and swallows every tap, although nothing is seen of it.
-  - A screen that holds a high window tells `Ui.screen` its height, so all of the window fits on a phone.
+  - A screen that holds a high window tells `Ui.screen` its height and width, so all of the window fits on a phone.
   - Bars, fades, vignettes and flashes go in `Ui.cover`, which reaches past the notch. `IgnoreGuiInset` doesn't: it left stripes at both sides. Nothing to press or read goes in there.
   - Things measured in pixels outside `Ui.screen` are multiplied by `Ui.small()`.
 - Roblox's thumbstick and jump button are put behind all of the game's screens (`Controllers.Menus`), and the jump button is hidden while batting.
@@ -705,6 +711,7 @@ Since 2026-12-23 the icons and thumbnails are in the cube style, rendered in Ble
 |---|---|
 | `ReplicatedStorage.Shared.Config` | All balance numbers and content: `Tuning`, `Bats`, `Rarities`, `Zones`, `Eggs`, `Animals`, `Skins`, `Looks`, `Boosts`, `Season`, `Hud`, `Music`, `Worlds` |
 | `ReplicatedStorage.Shared.Logic` | Rules without side effects, used by both sides: `HitMath`, `PowerBar`, `BallPath`, `Journey`, `Globe`, `Voyage`, `Companion`, `RarityRoll`, `Dice`, `Hatch`, `HatchShow`, `NumberFormat`, `Training`, `Pitching`, `Stable`, ... |
+| `ReplicatedStorage.Shared.WindowSize` | Gives the windows of `MainHUD` the size from `Logic.WindowFit` |
 | `ReplicatedStorage.Shared.Net` | The one place where this game's remotes are named |
 | `ReplicatedStorage.Shared.AnimalFactory` | Builds any animal from its cube model, or from its block body if it has none, with its size and mutation |
 | `ReplicatedStorage.Shared.CubeModels` | Finds the cube models in `ReplicatedStorage.Assets.Animals` and `.Eggs`, dresses them in a mutation's colour sheet, and loads them ahead of time |
@@ -728,6 +735,8 @@ Since 2026-12-23 the icons and thumbnails are in the cube style, rendered in Ble
 | Add a bonus to luck, money or power | `Stats.register(...)` from a service |
 | Add a bat skin | An entry in `Config.Skins` with its own `sheet`: a painted copy of the bats' colour sheet with the same layout; for Robux also a product in `Config.Hud`, for the wheel a slice there, for the pass also a tier in `Config.Season` |
 | Add a stable skin | A model in `Assets.Stables` in stable space, with the attributes of the others, and an entry with the same ID in `Config.Looks`: `Robux` with a product in `Config.Hud` and a card in `MainHUD.ShopMenu` (`Controllers.StableShop` draws its picture), or a tier in `Config.Season`. `StableSkins_Test` checks that it stays on its plot and leaves the gate open. To make it move, add a folder `Live` with a Model for each joint and a module of the same name in `Shared.StableRig` |
+| Add a window | `Ui.screen(name, order, tall, wide)` with the window's height and width, and the screen's name in `CALM` of `Controllers.Menus` |
+| Add a part to the Shop | The part in the list of `MainHUD.ShopMenu`, and its tab in `Controllers.ShopTabs` |
 | Add a remote | Its name in `Net`; check every value and rate-limit it on the server |
 | Make sections harder or pay more, or give them other rarities | `hard` and `first` of each section, `PAYS`, `MOON_PAYS` and `PLANET_PAYS` in `Config.Zones` |
 | Bring out an animal that is kept for later | Put its ID in the line of its section in `LIVING` in `Config.Animals`, in place of one of the same rarity. For more than eight to a section change `COUNTS` and `SHARES` there too. The statues along the field are placed by hand |
@@ -817,6 +826,7 @@ These were tried or considered, and the owner chose otherwise. Ask before bringi
 - **The new interface, the group chest and the popup of a rare find, 2026-12-23:** checked in Edit mode, with stand-ins for the player and the server. The popup was run with all 79 animals that hatch from Mythical eggs up, and with all ten rarities. 360 of 362 unit tests passed without `FlightCamera_Test`; the other two are in `Announce_Test`, which waits for the remotes and runs out of time in Edit mode, and their checks passed with a stand-in for them. Still to be seen in a running game: the explosion and the animal's outline in the popup, its sounds, the pillar and fireworks over the finder, how often it comes up with many lucky players, and the golden aura.
 - **The new lobby, 2026-12-24:** seen in pictures and played by the owner; the boards, the rails, the tree, the crate, the donation window and the pixel bats were changed after that and seen in pictures only. Unit tests pass; `Announce_Test` and `FlightCamera_Test` need stand-ins for the remotes in Edit mode. To look at in a running game: stepping into the arena at its edges, two players batting at once, the dancing donator (Studio has no donators), a purchase in the donation window, the crate opening, the trains in the corners, and the way into the Giant Egg gate.
 - **Faster scripts, 2026-12-26:** measured in Studio on a PC with the same fixed camera, looking at the crate: the game's controllers take 62 ms of a second instead of 97, and the HUD 1.6 instead of 7.9. The frame rate there did not change, as drawing the picture takes the most time. The controllers start in 0.3 seconds instead of 3.1: `Audio` waited for a sound group. The interface starts with 7,550 pieces instead of 10,800. 432 unit tests passed in a running game, without the five slow ones about models. The scripts from before are in `ServerStorage.PerfBackup_2026_12_26`. Not tried on a real phone or with several players; to look at: the crate opening, the trains and tiny people, the pass window on a phone, name tags while others bat.
+- **The rewritten windows, 2026-12-26:** seen in Studio in the wide, low view, and in part on a simulated iPhone 13, an iPad and a 1080p screen. In the same Studio view the Daily window went from 421 x 285 to 508 x 388 pixels and the Shop from 457 x 304 to 581 x 388. Also mended: the Giant Egg's timer lay on the guide's words, the guide lay on the offer on an iPad, windows cut the power and cash in half there, the wheel's window sat 30 pixels to the right, and the turning rays in the Shop stuck out of the cards' corners. 438 unit tests passed in a running game, `WindowFit_Test` among them, without the five slow ones about models. The interface from before is in `ServerStorage.UiBackup_2026_12_26`. Not published yet when this was written. Not seen: the windows of the Bat Shop and Sell Animals, the Shop's tabs with a controller, and anything on a real phone.
 - Still to be played: the glow of equal dice, eggs turning into materials, the larger companion hit, the outlines in the inventory, the first egg.
 
 ## 14. Keeping players
